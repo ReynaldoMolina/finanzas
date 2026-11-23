@@ -117,10 +117,10 @@ export interface Arqueo {
   id: number
   id_cuenta: number
   saldo: number
-  total: number
+  total?: number
 }
 
-export interface Contador extends Arqueo {
+export interface ArqueoById extends Arqueo {
   dolar_100: string | null
   dolar_50: string | null
   dolar_20: string | null

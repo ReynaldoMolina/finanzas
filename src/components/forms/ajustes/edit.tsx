@@ -20,7 +20,6 @@ import { updateAjustes } from "@/database/actions/ajustes"
 import { FormComboBox } from "@/components/form-elements/form-combo-box"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { useRouter } from "next/navigation"
 
 interface EditAjustesFormProps {
   ajustes: Ajustes
@@ -52,8 +51,6 @@ export function EditAjustesForm({ ajustes, cuentas }: EditAjustesFormProps) {
   }
 
   useServerActionFeedback(state, { refresh: true })
-
-  const router = useRouter()
 
   return (
     <form
@@ -115,9 +112,6 @@ export function EditAjustesForm({ ajustes, cuentas }: EditAjustesFormProps) {
         <Button type="submit" form={formId} disabled={isPending}>
           {isPending && <Spinner />}
           Guardar ajustes
-        </Button>
-        <Button variant="outline" onClick={() => router.back()}>
-          Cancelar
         </Button>
       </div>
     </form>

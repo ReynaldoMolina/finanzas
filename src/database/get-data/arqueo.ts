@@ -5,7 +5,7 @@ import {
   SelectItemType,
 } from "@/types"
 import { db } from ".."
-import { arqueo, cuenta, cuentaCategoria } from "../schema/schema"
+import { arqueo, cuenta } from "../schema/schema"
 import { asc, eq, sql, and, notExists, or, getColumns } from "drizzle-orm"
 import { getAccountTotals } from "./ctes"
 import { getSearchParams } from "./get-search-params"
@@ -52,6 +52,7 @@ export async function getArqueos(searchParams: SearchParamsProps): Promise<{
       .with(movimientosCTE, totalesCTE)
       .select({
         id: arqueo.id,
+        id_cuenta: arqueo.id_cuenta,
         cuenta: cuenta.nombre,
         saldo: sql<number>`COALESCE(${totalesCTE.totalCuenta}, 0)`,
         total,

@@ -9,27 +9,28 @@ import { db } from ".."
 import { ajustes, cuenta } from "../schema/schema"
 import { eq, asc, sql } from "drizzle-orm"
 import { TransaccionTipo } from "@/lib/tipos"
+import { getAccountTotals } from "./ctes"
 
 export async function getCuentas(
   searchParams: SearchParamsProps
 ): Promise<{ data: CuentaPage[] }> {
-  // const { movimientosCTE, saldosCTE } = getCuentasSaldos(searchParams)
+  const { movimientosCTE, totalesCTE } = getAccountTotals(searchParams)
 
   try {
     // 1. Traer todas las cuentas con sus totales calculados
     const rows = await db
-      // .with(movimientosCTE, saldosCTE)
+      .with(movimientosCTE, totalesCTE)
       .select({
         id: cuenta.id,
         nombre: cuenta.nombre,
         id_padre: cuenta.id_padre,
         is_group: cuenta.is_group,
         is_dollar: cuenta.is_dollar,
-        // saldo: sql<number>`COALESCE(${saldosCTE.saldoCuenta}, 0)`,
+        // saldo: sql<number>`COALESCE(${totalesCTE.saldoCuenta}, 0)`,
         saldo: sql<number>`0`,
       })
       .from(cuenta)
-      // .leftJoin(saldosCTE, eq(cuenta.id, saldosCTE.cuentaId))
+      // .leftJoin(totalesCTE, eq(cuenta.id, totalesCTE.cuentaId))
       .orderBy(asc(cuenta.id))
 
     // 2. Identificar las cuentas raíz
@@ -184,8 +185,8 @@ export async function getCuentasTransaccionCombobox({
   if (!tipo) {
     return {
       data: {
-        cuentasHaber: [],
-        cuentasDebe: [],
+        cuentasOrigen: [],
+        cuentasDestino: [],
       },
     }
   }
@@ -196,13 +197,13 @@ export async function getCuentasTransaccionCombobox({
       getCuentasByTipo({ tipo }),
     ])
 
-    const cuentasHaber = tipo === "Gasto" ? activos : cuentasTipo
-    const cuentasDebe = tipo === "Ingreso" ? activos : cuentasTipo
+    const cuentasOrigen = tipo === "Gasto" ? activos : cuentasTipo
+    const cuentasDestino = tipo === "Ingreso" ? activos : cuentasTipo
 
     return {
       data: {
-        cuentasDebe,
-        cuentasHaber,
+        cuentasOrigen,
+        cuentasDestino,
       },
     }
   } catch (error) {

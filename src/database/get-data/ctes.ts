@@ -1,6 +1,6 @@
 import { and, eq, isNotNull, or, sql } from "drizzle-orm"
 import { db } from ".."
-import { cuenta, cuentaCategoria, transaccion } from "../schema/schema"
+import { cuenta, transaccion } from "../schema/schema"
 import { SearchParamsProps } from "@/types"
 import { buildDateFilter } from "./build-date-filter"
 
@@ -10,7 +10,7 @@ export function getAccountTotals(searchParams: SearchParamsProps) {
   // Condición unificada: Si la cuenta es 'Activo', ignora el filtro de fecha (es verdadero siempre).
   // Si es 'Ingreso' o 'Gasto', se aplica rigurosamente el filtro de fechas.
   const conditionalDateFilter = or(
-    eq(cuentaCategoria.tipo, "Activo"),
+    // eq(cuentaCategoria.tipo, "Activo"),
     filterByDate
   )
 
@@ -28,7 +28,6 @@ export function getAccountTotals(searchParams: SearchParamsProps) {
       })
       .from(transaccion)
       .innerJoin(cuenta, eq(transaccion.id_cuenta_origen, cuenta.id))
-      .innerJoin(cuentaCategoria, eq(cuenta.id_categoria, cuentaCategoria.id))
       .where(
         and(isNotNull(transaccion.id_cuenta_origen), conditionalDateFilter)
       )
@@ -46,10 +45,6 @@ export function getAccountTotals(searchParams: SearchParamsProps) {
           })
           .from(transaccion)
           .innerJoin(cuenta, eq(transaccion.id_cuenta_destino, cuenta.id))
-          .innerJoin(
-            cuentaCategoria,
-            eq(cuenta.id_categoria, cuentaCategoria.id)
-          )
           .where(
             and(isNotNull(transaccion.id_cuenta_destino), conditionalDateFilter)
           )
