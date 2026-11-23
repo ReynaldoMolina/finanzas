@@ -1,15 +1,11 @@
 import * as z from "zod"
 import { moneyAmountString, zTextToNumber, zNumberNullable } from "./zod-helper"
-import { CUENTA_TIPO, TRANSACCION_TIPO } from "@/lib/tipos"
-
-export const cuentaCategoriaSchema = z.object({
-  tipo: z.enum(CUENTA_TIPO, { message: "Selecciona un tipo." }),
-  nombre: z.string().trim().min(1, "Escribe un nombre."),
-})
+import { TRANSACCION_TIPO } from "@/lib/tipos"
 
 export const cuentaSchema = z.object({
-  id_categoria: zTextToNumber("Selecciona una opción."),
+  id_padre: zTextToNumberNullable(),
   nombre: z.string().trim().min(1, "Escribe un nombre."),
+  is_group: z.boolean(),
   is_dollar: z.boolean(),
 })
 
@@ -56,7 +52,10 @@ export const arqueoSchema = z.object({
 
 export const ajustesSchema = z.object({
   cambio_dolar: moneyAmountString(),
-  id_categoria_efectivo: zTextToNumber("Selecciona una opción."),
+  id_cuenta_efectivo: zTextToNumber("Selecciona una opción."),
+  id_cuenta_activos: zTextToNumber("Selecciona una opción."),
+  id_cuenta_ingresos: zTextToNumber("Selecciona una opción."),
+  id_cuenta_gastos: zTextToNumber("Selecciona una opción."),
 })
 
 export const contadorSchema = z.object({

@@ -4,32 +4,28 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import z from "zod"
 import { cuentaSchema } from "@/validation/schema"
-import { FieldGroup, FieldSet } from "../../ui/field"
 import { startTransition, useActionState } from "react"
 import { stateDefault } from "@/database/actions/state-message"
 import { updateCuenta } from "@/database/actions/cuenta"
-import { CuentaById, SelectItemType } from "@/types"
+import { Cuenta, SelectItemType } from "@/types"
 import { useServerActionFeedback } from "@/hooks/use-server-status"
 import { ResponsiveDrawerFooter } from "../../responsive-drawer"
-import { SelectUpdateParam } from "@/components/form-elements/select-update-param"
-import { FormComboBox } from "@/components/form-elements/form-combo-box"
-import { FormInputText } from "@/components/form-elements/form-input-text"
-import { cuentaTipo } from "@/lib/tipos"
-import { FormSwitch } from "@/components/form-elements/form-switch"
 import { formDivStyle } from "@/lib/styles"
+import { CuentaForm } from "./form"
 
 interface EditCuentaForm {
-  cuenta: CuentaById
-  categorias: SelectItemType[]
+  cuenta: Cuenta
+  cuentas: SelectItemType[]
 }
 
-export function EditCuentaForm({ cuenta, categorias }: EditCuentaForm) {
+export function EditCuentaForm({ cuenta, cuentas }: EditCuentaForm) {
   const formId = "edit-cuenta"
   const form = useForm<z.infer<typeof cuentaSchema>>({
     resolver: zodResolver(cuentaSchema),
     defaultValues: {
-      id_categoria: cuenta.id_categoria,
+      id_padre: cuenta.id_padre ?? undefined,
       nombre: cuenta.nombre,
+      is_group: cuenta.is_group,
       is_dollar: cuenta.is_dollar,
     },
   })
@@ -41,7 +37,7 @@ export function EditCuentaForm({ cuenta, categorias }: EditCuentaForm) {
 
   function onSubmit(values: z.infer<typeof cuentaSchema>) {
     startTransition(() => {
-      formAction({ id: cuenta.id, values: values as CuentaById })
+      formAction({ id: cuenta.id, values: values as Cuenta })
     })
   }
 
@@ -54,43 +50,14 @@ export function EditCuentaForm({ cuenta, categorias }: EditCuentaForm) {
         onSubmit={form.handleSubmit(onSubmit)}
         className={formDivStyle}
       >
-        <FieldSet>
-          <FieldGroup>
-            <SelectUpdateParam
-              label="Tipo"
-              items={cuentaTipo}
-              paramKey="cuenta_tipo"
-              initialTipo={cuenta.tipo}
-              onChangeExtra={() => {
-                form.setValue("id_categoria", "" as unknown as number)
-                form.setValue("is_dollar", false)
-              }}
-            />
-
-            <FormComboBox
-              control={form.control}
-              name="id_categoria"
-              items={categorias}
-              label="Categoría"
-            />
-
-            <FormInputText
-              control={form.control}
-              name="nombre"
-              label="Nombre"
-            />
-
-            <FormSwitch
-              control={form.control}
-              name="is_dollar"
-              label="Cuenta en dólares"
-              description="Se mostrará el total en dólares."
-              hideField={cuenta.tipo !== "Activo"}
-            />
-          </FieldGroup>
-        </FieldSet>
+        <CuentaForm control={form.control} cuentas={cuentas} />
       </form>
-      <ResponsiveDrawerFooter formId={formId} isPending={isPending} />
+      <ResponsiveDrawerFooter
+        formId={formId}
+        isPending={isPending}
+        action="edit"
+        title="cuenta"
+      />
     </>
   )
 }
