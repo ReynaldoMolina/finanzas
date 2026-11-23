@@ -5,7 +5,6 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -14,6 +13,7 @@ import {
 } from "./ui/drawer"
 import { Button } from "./ui/button"
 import { useRouter } from "next/navigation"
+import { FormAction } from "@/types"
 
 interface ResponsiveDrawer {
   children: ReactNode
@@ -53,19 +53,24 @@ export function ResponsiveDrawer({ children, title }: ResponsiveDrawer) {
 interface ResponsiveDrawerFooter {
   formId: string
   isPending: boolean
+  action: FormAction
+  title?: string
 }
 
 export function ResponsiveDrawerFooter({
   formId,
   isPending,
+  action,
+  title,
 }: ResponsiveDrawerFooter) {
+  const buttonAction = action === "create" ? "Crear" : "Guardar"
   return (
     <DrawerFooter>
       <Button type="submit" form={formId} disabled={isPending}>
         {isPending && <Spinner />}
-        Guardar
+        {title ? `${buttonAction} ${title}` : buttonAction}
       </Button>
-      <DrawerClose render={<Button variant="outline" />}>Cancelar</DrawerClose>
+      {/* <DrawerClose render={<Button variant="outline" />}>Cancelar</DrawerClose> */}
     </DrawerFooter>
   )
 }

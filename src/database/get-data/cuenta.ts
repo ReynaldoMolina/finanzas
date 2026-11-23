@@ -1,135 +1,89 @@
 import {
-  CuentaById,
-  CuentaTipos,
+  Cuenta,
+  CuentaPage,
   GroupedSelectResult,
   SearchParamsProps,
   SelectItemType,
 } from "@/types"
 import { db } from ".."
-import { cuentaCategoria, cuenta } from "../schema/schema"
-import { eq, and, asc, sql } from "drizzle-orm"
-import { buildSearchFilter } from "./build-search-filter"
-import { CuentaTipo, TransaccionTipo } from "@/lib/tipos"
-import { getAccountTotals } from "./ctes"
+import { ajustes, cuenta } from "../schema/schema"
+import { eq, asc, sql } from "drizzle-orm"
+import { TransaccionTipo } from "@/lib/tipos"
 
 export async function getCuentas(
   searchParams: SearchParamsProps
-): Promise<{ data: CuentaTipos[] }> {
-  const { movimientosCTE, totalesCTE } = getAccountTotals(searchParams)
-
-  const selectFields = {
-    tipo: cuentaCategoria.tipo,
-    categoriaId: cuentaCategoria.id,
-    categoriaNombre: cuentaCategoria.nombre,
-    cuentaId: cuenta.id,
-    cuentaNombre: cuenta.nombre,
-    total: sql<number>`COALESCE(${totalesCTE.totalCuenta}, 0)`,
-    is_dollar: cuenta.is_dollar,
-  }
-
-  const filterBySearch = buildSearchFilter(searchParams, [
-    cuentaCategoria.nombre,
-    cuenta.nombre,
-  ])
+): Promise<{ data: CuentaPage[] }> {
+  // const { movimientosCTE, saldosCTE } = getCuentasSaldos(searchParams)
 
   try {
+    // 1. Traer todas las cuentas con sus totales calculados
     const rows = await db
-      .with(movimientosCTE, totalesCTE)
-      .select(selectFields)
-      .from(cuentaCategoria)
-      .leftJoin(cuenta, eq(cuentaCategoria.id, cuenta.id_categoria))
-      .leftJoin(totalesCTE, eq(cuenta.id, totalesCTE.cuentaId))
-      .where(and(filterBySearch))
-      .orderBy(asc(cuentaCategoria.nombre), asc(cuenta.nombre))
+      // .with(movimientosCTE, saldosCTE)
+      .select({
+        id: cuenta.id,
+        nombre: cuenta.nombre,
+        id_padre: cuenta.id_padre,
+        is_group: cuenta.is_group,
+        is_dollar: cuenta.is_dollar,
+        // saldo: sql<number>`COALESCE(${saldosCTE.saldoCuenta}, 0)`,
+        saldo: sql<number>`0`,
+      })
+      .from(cuenta)
+      // .leftJoin(saldosCTE, eq(cuenta.id, saldosCTE.cuentaId))
+      .orderBy(asc(cuenta.id))
 
-    const dataMap = new Map<
-      string,
-      {
-        nombre: CuentaTipo
-        subtotal: number
-        categorias: Map<
-          number,
-          {
-            id: number
-            nombre: string
-            subtotal: number
-            cuentas: {
-              id: number
-              nombre: string
-              saldo: number
-              is_dollar: boolean
-            }[]
+    // 2. Identificar las cuentas raíz
+    const rootAccounts = rows.filter((r) => r.id_padre === null)
+
+    // Función recursiva para construir el árbol y acumular saldos de grupos
+    function buildSubtree(parentId: number): CuentaPage {
+      const children = rows.filter((r) => r.id_padre === parentId)
+      const parent = rows.find((r) => r.id === parentId)
+
+      let saldo = 0
+
+      const mappedChildren: CuentaPage[] = children.map((child) => {
+        if (child.is_group) {
+          const subNode = buildSubtree(child.id)
+          saldo += subNode.saldo
+          return subNode
+        } else {
+          const total = Number(child.saldo)
+          saldo += total
+          return {
+            id: child.id,
+            nombre: child.nombre,
+            is_group: child.is_group,
+            saldo: total,
+            is_dollar: child.is_dollar,
           }
-        >
-      }
-    >()
-
-    for (const row of rows) {
-      if (!dataMap.has(row.tipo)) {
-        dataMap.set(row.tipo, {
-          nombre: row.tipo,
-          subtotal: 0,
-          categorias: new Map(),
-        })
-      }
-
-      const tipoEntry = dataMap.get(row.tipo)!
-
-      if (row.categoriaId !== null) {
-        if (!tipoEntry.categorias.has(row.categoriaId)) {
-          tipoEntry.categorias.set(row.categoriaId, {
-            id: row.categoriaId,
-            nombre: row.categoriaNombre,
-            subtotal: 0,
-            cuentas: [],
-          })
         }
+      })
 
-        const categoriaEntry = tipoEntry.categorias.get(row.categoriaId)!
-
-        if (row.cuentaId !== null) {
-          const cuentaTotal = Number(row.total)
-
-          categoriaEntry.cuentas.push({
-            id: row.cuentaId,
-            nombre: row.cuentaNombre!,
-            saldo: cuentaTotal,
-            is_dollar: row.is_dollar ?? false,
-          })
-
-          categoriaEntry.subtotal += cuentaTotal
-          tipoEntry.subtotal += cuentaTotal
-        }
+      return {
+        id: parentId,
+        nombre: parent?.nombre ?? "Sin nombre",
+        saldo,
+        is_group: parent?.is_group ?? false,
+        children: mappedChildren,
       }
     }
 
-    const data: CuentaTipos[] = Array.from(dataMap.values()).map(
-      (tipoItem) => ({
-        nombre: tipoItem.nombre,
-        subtotal: tipoItem.subtotal,
-        categorias: Array.from(tipoItem.categorias.values()),
-      })
-    )
+    // 3. Generar la estructura final basada en las cuentas principales
+    const data = rootAccounts.map((cuenta) => buildSubtree(cuenta.id))
 
     return { data }
   } catch (error) {
     console.error(error)
-    throw new Error("No se pudieron obtener las cuentas con sus saldos.")
+    throw new Error("No se pudieron obtener las cuentas.")
   }
 }
 
-export async function getCuentaById(id: string): Promise<{ data: CuentaById }> {
+export async function getCuentaById(id: string): Promise<{ data: Cuenta }> {
   try {
     const [data] = await db
-      .select({
-        id: cuenta.id,
-        id_categoria: cuenta.id_categoria,
-        nombre: cuenta.nombre,
-        tipo: cuentaCategoria.tipo,
-        is_dollar: cuenta.is_dollar,
-      })
+      .select()
       .from(cuenta)
-      .innerJoin(cuentaCategoria, eq(cuenta.id_categoria, cuentaCategoria.id))
       .where(eq(cuenta.id, Number(id)))
 
     return { data }
@@ -138,87 +92,166 @@ export async function getCuentaById(id: string): Promise<{ data: CuentaById }> {
   }
 }
 
-export async function getTipoCuentaById(
-  id: string
-): Promise<{ initialTipo: string }> {
-  try {
-    const [accountCategory] = await db
-      .select({ tipo: cuentaCategoria.tipo })
-      .from(cuenta)
-      .innerJoin(cuentaCategoria, eq(cuenta.id_categoria, cuentaCategoria.id))
-      .where(eq(cuenta.id, Number(id)))
-
-    return { initialTipo: accountCategory.tipo }
-  } catch (error) {
-    throw new Error("No se pudo obtener el tipo asociada a la cuenta.")
-  }
-}
-
-export async function getCuentasActivos(): Promise<{
+export async function getCuentasByTipo({
+  tipo,
+}: {
+  tipo: TransaccionTipo
+}): Promise<{
   data: SelectItemType[]
 }> {
   try {
-    const data = await db
+    const [config] = await db
       .select({
-        value: sql<string>`CAST(${cuenta.id} AS TEXT)`,
-        label: sql<string>`${cuentaCategoria.nombre} || ' · ' || ${cuenta.nombre}`,
+        id_cuenta_activos: ajustes.id_cuenta_activos,
+        id_cuenta_ingresos: ajustes.id_cuenta_ingresos,
+        id_cuenta_gastos: ajustes.id_cuenta_gastos,
       })
-      .from(cuenta)
-      .innerJoin(cuentaCategoria, eq(cuenta.id_categoria, cuentaCategoria.id))
-      .where(eq(cuentaCategoria.tipo, "Activo"))
-      .orderBy(asc(cuentaCategoria.nombre), asc(cuenta.nombre))
+      .from(ajustes)
+      .where(eq(ajustes.id, 1))
+
+    if (!config) {
+      return { data: [] }
+    }
+
+    const rootAccountId =
+      tipo === "Ingreso"
+        ? config.id_cuenta_ingresos
+        : tipo === "Gasto"
+          ? config.id_cuenta_gastos
+          : config.id_cuenta_activos
+
+    if (!rootAccountId) {
+      return { data: [] }
+    }
+
+    const result = await db.execute(sql`
+      WITH RECURSIVE descendientes AS (
+        SELECT
+          c.id,
+          c.nombre,
+          c.id_padre,
+          c.is_group,
+          ''::text AS ruta
+        FROM cuenta c
+        WHERE c.id = ${rootAccountId}
+    
+        UNION ALL
+    
+        SELECT
+          c.id,
+          c.nombre,
+          c.id_padre,
+          c.is_group,
+          CASE
+            WHEN d.ruta = '' THEN c.nombre::text
+            ELSE (d.ruta || ' · ' || c.nombre)::text
+          END AS ruta
+        FROM cuenta c
+        INNER JOIN descendientes d ON c.id_padre = d.id
+      )
+      SELECT
+        CAST(id AS TEXT) AS value,
+        ruta AS label
+      FROM descendientes
+      WHERE id <> ${rootAccountId}
+        AND is_group = FALSE
+      ORDER BY ruta ASC
+    `)
+
+    const rows = Array.isArray(result) ? result : result.rows
+
+    const data: SelectItemType[] = rows.map((row) => ({
+      value: String(row.value ?? ""),
+      label: String(row.label ?? ""),
+    }))
 
     return { data }
   } catch (error) {
     console.error(error)
-    throw new Error("No se pudieron obtener las cuentas de activos.")
+    throw new Error("No se pudieron obtener las cuentas.")
   }
 }
 
-interface GetCategoriasByTipoTransaccionParams {
+interface GetCuentasByTipoTransaccionParams {
   searchParams: SearchParamsProps
-  initialTipo?: TransaccionTipo
 }
 
-export async function getCategoriasByTipoTransaccion({
+export async function getCuentasTransaccionCombobox({
   searchParams,
-  initialTipo,
-}: GetCategoriasByTipoTransaccionParams): Promise<GroupedSelectResult> {
-  const tipo = searchParams?.tipo ?? initialTipo ?? ""
+}: GetCuentasByTipoTransaccionParams): Promise<{ data: GroupedSelectResult }> {
+  const tipo = searchParams.tipo as TransaccionTipo | undefined
 
   if (!tipo) {
     return {
-      cuentasOrigen: [],
-      cuentasDestino: [],
+      data: {
+        cuentasHaber: [],
+        cuentasDebe: [],
+      },
     }
   }
 
   try {
-    const { data: cuentasDestino } = await getCuentasActivos()
+    const [{ data: activos }, { data: cuentasTipo }] = await Promise.all([
+      getCuentasByTipo({ tipo: "Transferencia" }),
+      getCuentasByTipo({ tipo }),
+    ])
 
-    if (tipo === "Transferencia") {
-      return {
-        cuentasOrigen: cuentasDestino,
-        cuentasDestino,
-      }
-    }
-
-    const cuentasOrigen = await db
-      .select({
-        value: sql<string>`CAST(${cuenta.id} AS TEXT)`,
-        label: sql<string>`${cuentaCategoria.nombre} || ' · ' || ${cuenta.nombre}`,
-      })
-      .from(cuenta)
-      .innerJoin(cuentaCategoria, eq(cuenta.id_categoria, cuentaCategoria.id))
-      .where(eq(cuentaCategoria.tipo, tipo))
-      .orderBy(asc(cuentaCategoria.nombre), asc(cuenta.nombre))
+    const cuentasHaber = tipo === "Gasto" ? activos : cuentasTipo
+    const cuentasDebe = tipo === "Ingreso" ? activos : cuentasTipo
 
     return {
-      cuentasOrigen,
-      cuentasDestino,
+      data: {
+        cuentasDebe,
+        cuentasHaber,
+      },
     }
   } catch (error) {
     console.error(error)
-    throw new Error("No se pudieron obtener las categorías.")
+    throw new Error("No se pudieron obtener las cuentas.")
+  }
+}
+
+export async function getCuentasCombobox(): Promise<{
+  data: SelectItemType[]
+}> {
+  try {
+    const result = await db.execute(sql`
+      WITH RECURSIVE cuenta_arbol AS (
+        SELECT
+          id,
+          nombre,
+          id_padre,
+          nombre::text AS ruta
+        FROM cuenta
+        WHERE id_padre IS NULL
+
+        UNION ALL
+
+        SELECT
+          cuenta.id,
+          cuenta.nombre,
+          cuenta.id_padre,
+          (cuenta_arbol.ruta || ' · ' || cuenta.nombre)::text AS ruta
+        FROM cuenta
+        INNER JOIN cuenta_arbol ON cuenta.id_padre = cuenta_arbol.id
+      )
+      SELECT
+        CAST(id AS TEXT) AS value,
+        ruta AS label
+      FROM cuenta_arbol
+      ORDER BY ruta ASC
+    `)
+
+    const rows = Array.isArray(result) ? result : result.rows
+
+    const data: SelectItemType[] = rows.map((row) => ({
+      value: String(row.value ?? ""),
+      label: String(row.label ?? ""),
+    }))
+
+    return { data }
+  } catch (error) {
+    console.error(error)
+    throw new Error("No se pudieron obtener las cuentas.")
   }
 }

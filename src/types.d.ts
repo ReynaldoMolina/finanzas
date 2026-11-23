@@ -45,45 +45,17 @@ export type GroupedSelectResult = {
   cuentasDestino: SelectItemType[]
 }
 
-export type FormAction = "edit" | "create"
-
-export type Cuenta = {
+export interface Cuenta {
   id: number
   nombre: string
+  id_padre?: number | null
+  is_group: boolean
+  is_dollar?: boolean
+}
+
+export interface CuentaPage extends Cuenta {
   saldo: number
-  is_dollar: boolean
-}
-
-export type CuentaCategoria = {
-  id: number
-  nombre: string
-  subtotal: number
-  cuentas: Cuenta[]
-}
-
-export type CuentaTipos = {
-  nombre: CuentaTipo
-  subtotal: number
-  categorias: CuentaCategoria[]
-}
-
-export type CuentaTipoSelect = {
-  id: number
-  nombre: string
-}
-
-export interface CuentaById {
-  id: number
-  id_categoria: number
-  nombre: string
-  is_dollar: boolean
-  tipo?: CuentaTipo
-}
-
-export interface CategoriaById {
-  id: number
-  tipo: CuentaTipo
-  nombre: string
+  children?: CuentaPage[] | undefined
 }
 
 export interface TransaccionById {
@@ -141,9 +113,14 @@ interface PlantillaById {
   descripcion: string | null
 }
 
-export interface ArqueoById {
+export interface Arqueo {
   id: number
   id_cuenta: number
+  saldo: number
+  total: number
+}
+
+export interface Contador extends Arqueo {
   dolar_100: string | null
   dolar_50: string | null
   dolar_20: string | null
@@ -163,21 +140,19 @@ export interface ArqueoById {
   nio_050: string | null
   nio_025: string | null
   nio_010: string | null
-  saldo: number
-  total?: number
 }
 
-export interface ArqueoPage {
-  id: number
+export interface ArqueoPage extends Arqueo {
   cuenta: string
-  saldo: number
-  total: number
 }
 
 export interface Ajustes {
   id: number
   cambio_dolar: string
-  id_categoria_efectivo: number
+  id_cuenta_efectivo: number
+  id_cuenta_activos: number
+  id_cuenta_ingresos: number
+  id_cuenta_gastos: number
 }
 
 export interface PageWrapperType {
