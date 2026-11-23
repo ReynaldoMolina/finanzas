@@ -1,5 +1,4 @@
-import { getCategoriasByTipo } from "@/database/get-data/categoria"
-import { getCuentaById } from "@/database/get-data/cuenta"
+import { getCuentaById, getCuentasCombobox } from "@/database/get-data/cuenta"
 import { SearchParamsProps } from "@/types"
 import { notFound } from "next/navigation"
 import { EditCuentaForm } from "../forms/cuenta/edit"
@@ -9,15 +8,12 @@ interface Props {
   searchParams: SearchParamsProps
 }
 
-export async function CuentaEditWrapper({ id, searchParams }: Props) {
+export async function CuentaEditWrapper({ id }: Props) {
   const { data } = await getCuentaById(id)
 
   if (!data) return notFound()
 
-  const { data: categorias } = await getCategoriasByTipo({
-    searchParams,
-    initialTipo: data.tipo,
-  })
+  const { data: cuentas } = await getCuentasCombobox()
 
-  return <EditCuentaForm cuenta={data} categorias={categorias} />
+  return <EditCuentaForm cuenta={data} cuentas={cuentas} />
 }
