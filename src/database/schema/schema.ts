@@ -12,22 +12,16 @@ import {
   pgTable,
   text,
   boolean,
+  AnyPgColumn,
 } from "drizzle-orm/pg-core"
 
 export const tipoCuentaEnum = pgEnum("cuenta_tipo", CUENTA_TIPO)
 
-export const cuentaCategoria = pgTable("cuenta_categoria", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  tipo: tipoCuentaEnum("tipo").$type<CuentaTipo>().notNull(),
-  nombre: text().notNull(),
-})
-
 export const cuenta = pgTable("cuenta", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  id_categoria: integer()
-    .notNull()
-    .references(() => cuentaCategoria.id),
   nombre: text().notNull(),
+  id_padre: integer().references((): AnyPgColumn => cuenta.id),
+  is_group: boolean().notNull().default(false),
   is_dollar: boolean().notNull().default(false),
 })
 
@@ -89,8 +83,21 @@ export const arqueo = pgTable("arqueo", {
 
 export const ajustes = pgTable("ajustes", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  cambio_dolar: numeric({ precision: 8, scale: 2 }).notNull(),
-  id_categoria_efectivo: integer()
+  cambio_dolar: numeric({ precision: 8, scale: 2 }).notNull().default("0.00"),
+  id_cuenta_efectivo: integer()
     .references(() => cuenta.id)
-    .notNull(),
+    .notNull()
+    .default(1),
+  id_cuenta_activos: integer()
+    .references(() => cuenta.id)
+    .notNull()
+    .default(1),
+  id_cuenta_ingresos: integer()
+    .references(() => cuenta.id)
+    .notNull()
+    .default(1),
+  id_cuenta_gastos: integer()
+    .references(() => cuenta.id)
+    .notNull()
+    .default(1),
 })
