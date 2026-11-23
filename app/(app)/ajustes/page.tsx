@@ -1,9 +1,6 @@
-import LogoutForm from "@/components/forms/login/logout-form"
 import { SkeletonForm } from "@/components/forms/skeleton"
 import { AppHeader } from "@/components/header"
 import { PageWrapper } from "@/components/page-wrapper"
-import { ThemePicker } from "@/components/theme-picker"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AjustesWrapper } from "@/components/wrappers/ajustes"
 import { Suspense } from "react"
 
