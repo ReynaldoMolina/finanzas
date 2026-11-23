@@ -1,10 +1,10 @@
-import { getCategoriasActivo } from "@/database/get-data/categoria"
 import { getAjustes } from "@/database/get-data/ajustes"
-import { EditAjustesForm } from "../forms/configuracion/edit"
+import { EditAjustesForm } from "../forms/ajustes/edit"
+import { getCuentasCombobox } from "@/database/get-data/cuenta"
 
 export async function AjustesWrapper() {
   const { data } = await getAjustes()
-  const { data: cuentas } = await getCategoriasActivo()
+  const { data: cuentas } = await getCuentasCombobox()
 
   return <EditAjustesForm ajustes={data} cuentas={cuentas} />
 }
