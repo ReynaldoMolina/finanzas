@@ -1,5 +1,10 @@
 import * as z from "zod"
-import { moneyAmountString, zTextToNumber, zNumberNullable } from "./zod-helper"
+import {
+  moneyAmountString,
+  zTextToNumber,
+  zNumberNullable,
+  zTextToNumberNullable,
+} from "./zod-helper"
 import { TRANSACCION_TIPO } from "@/lib/tipos"
 
 export const cuentaSchema = z.object({

@@ -10,6 +10,16 @@ export function zTextToNumber(message = "No debe estar vacío.") {
   ) as unknown as z.ZodNumber
 }
 
+export function zTextToNumberNullable() {
+  return z.preprocess(
+    (value) =>
+      value === "" || value === null || value === undefined
+        ? null
+        : Number(value),
+    z.number().nullable()
+  ) as unknown as z.ZodNumber
+}
+
 export function moneyAmountString() {
   return z.string().regex(/^(0|[1-9]\d*)(\.\d{1,2})?$/, {
     message: "Debe ser un número.",
