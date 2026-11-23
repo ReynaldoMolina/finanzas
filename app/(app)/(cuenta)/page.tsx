@@ -6,53 +6,24 @@ import { DateRangeButtons } from "@/components/date-range-buttons"
 import { Suspense } from "react"
 import { CuentaWrapper } from "@/components/wrappers/cuenta"
 import { Loading } from "@/components/loading"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { PlusIcon } from "lucide-react"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { LinkButton } from "@/components/link-button"
 
 const title = "Cuentas"
 
-// export const metadata = { title }
+export const metadata = { title }
 
 export default async function Page({ searchParams }: PageProps) {
-  const createLinks = [
-    { label: "Cuenta", url: "/cuenta/crear" },
-    { label: "Categoría", url: "/categoria/crear" },
-  ]
-
   return (
     <>
       <AppHeader title={title} />
       <PageWrapper>
         <div className="flex flex-wrap gap-2">
           <SearchInput>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button>
-                    <PlusIcon />
-                    Nuevo
-                  </Button>
-                }
-              />
-              <DropdownMenuContent>
-                <DropdownMenuGroup>
-                  {createLinks.map((item) => (
-                    <DropdownMenuItem
-                      key={item.label}
-                      render={<Link href={item.url}>{item.label}</Link>}
-                    />
-                  ))}
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <LinkButton href="/cuenta/crear">
+              <PlusIcon />
+              Nuevo
+            </LinkButton>
           </SearchInput>
           <DateRangeButtons searchParams={await searchParams} />
         </div>
