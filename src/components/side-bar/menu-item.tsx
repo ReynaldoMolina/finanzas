@@ -11,18 +11,18 @@ export function MenuItem({ item }: MenuItemProps) {
   const { setOpenMobile } = useSidebar()
   const pathname = usePathname()
 
-  const isActive =
-    item.url === "/" ? pathname === "/" : pathname.startsWith(item.url)
-
   return (
     <SidebarMenuItem key={item.name}>
       <SidebarMenuButton
         render={<Link href={item.url} />}
         onClick={() => setOpenMobile(false)}
-        isActive={isActive}
+        isActive={
+          item.url === "/" ? pathname === "/" : pathname.startsWith(item.url)
+        }
+        size="lg"
       >
         <item.icon />
-        <span className="text-sm">{item.name}</span>
+        {item.name}
       </SidebarMenuButton>
     </SidebarMenuItem>
   )

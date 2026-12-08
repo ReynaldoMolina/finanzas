@@ -1,6 +1,6 @@
 "use client"
 
-import { FunnelIcon, FunnelXIcon } from "lucide-react"
+import { FunnelIcon, FunnelXIcon, SearchIcon } from "lucide-react"
 import { Button } from "./ui/button"
 import {
   DropdownMenu,
@@ -26,63 +26,85 @@ export function TransaccionFilter() {
   const hasActiveFilters = Boolean(tipo || search_field)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant={hasActiveFilters ? "destructive" : "outline"}
-            size="icon"
-          >
-            <FunnelIcon />
-          </Button>
-        }
-      />
-      <DropdownMenuContent className="w-fit">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Tipo</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={tipo}>
-            {TRANSACCION_TIPO.map((item) => (
-              <DropdownMenuRadioItem
-                key={item}
-                value={item}
-                onClick={() => updateParams({ tipo: item })}
+    <div className="inline-flex gap-2">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline">
+              <FunnelIcon />
+              {tipo ? tipo : "Tipo"}
+            </Button>
+          }
+        />
+        <DropdownMenuContent className="w-fit">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Tipo</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={tipo}>
+              {TRANSACCION_TIPO.map((item) => (
+                <DropdownMenuRadioItem
+                  key={item}
+                  value={item}
+                  onClick={() => updateParams({ tipo: item })}
+                >
+                  {item}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
+          {Boolean(tipo) && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => updateParams({ tipo: null, search_field: null })}
               >
-                {item}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
+                <FunnelXIcon />
+                Limpiar
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-        <DropdownMenuSeparator />
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline">
+              <SearchIcon />
+              {search_field ? search_field : "Buscar en"}
+            </Button>
+          }
+        />
+        <DropdownMenuContent className="w-fit">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Buscar en</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={search_field}>
+              {SEARCH_FIELDS.map((item) => (
+                <DropdownMenuRadioItem
+                  key={item}
+                  value={item}
+                  onClick={() => updateParams({ search_field: item })}
+                >
+                  {item}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
 
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Buscar en</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={search_field}>
-            {SEARCH_FIELDS.map((item) => (
-              <DropdownMenuRadioItem
-                key={item}
-                value={item}
-                onClick={() => updateParams({ search_field: item })}
+          {hasActiveFilters && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => updateParams({ tipo: null, search_field: null })}
               >
-                {item}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-
-        {hasActiveFilters && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={() => updateParams({ tipo: null, search_field: null })}
-            >
-              <FunnelXIcon />
-              Limpiar
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+                <FunnelXIcon />
+                Limpiar
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }

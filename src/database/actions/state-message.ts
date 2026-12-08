@@ -34,3 +34,13 @@ export const stateDeleteError: ServerStatus = {
   success: false,
   title: "Error al eliminar.",
 }
+
+export const stateDuplicateSuccess: ServerStatus = {
+  success: true,
+  title: "Duplicado correctamente.",
+}
+
+export const stateDuplicateError: ServerStatus = {
+  success: false,
+  title: "Error al duplicar.",
+}

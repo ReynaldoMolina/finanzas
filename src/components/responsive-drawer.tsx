@@ -5,6 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -14,6 +15,7 @@ import {
 import { Button } from "./ui/button"
 import { useRouter } from "next/navigation"
 import { FormAction } from "@/types"
+import { XIcon } from "lucide-react"
 
 interface ResponsiveDrawer {
   children: ReactNode
@@ -40,9 +42,19 @@ export function ResponsiveDrawer({ children, title }: ResponsiveDrawer) {
       swipeDirection={isMobile ? "down" : "right"}
     >
       <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-          <DrawerDescription>Edita la información.</DrawerDescription>
+        <DrawerHeader className="flex-row justify-between">
+          <Button variant="ghost" size="icon" disabled className="md:hidden" />
+          <div className="flex flex-col gap-0.5 md:gap-1.5 md:text-left">
+            <DrawerTitle>{title}</DrawerTitle>
+            <DrawerDescription>Edita la información.</DrawerDescription>
+          </div>
+          <DrawerClose
+            render={
+              <Button variant="ghost" size="icon">
+                <XIcon />
+              </Button>
+            }
+          />
         </DrawerHeader>
         {children}
       </DrawerContent>

@@ -56,7 +56,6 @@ export function EditCuentaForm({ cuenta, cuentas }: EditCuentaForm) {
         formId={formId}
         isPending={isPending}
         action="edit"
-        title="cuenta"
       />
     </>
   )

@@ -1,9 +1,4 @@
-import {
-  CUENTA_TIPO,
-  CuentaTipo,
-  TRANSACCION_TIPO,
-  TransaccionTipo,
-} from "@/lib/tipos"
+import { CUENTA_TIPO, TRANSACCION_TIPO, TransaccionTipo } from "@/lib/tipos"
 import {
   date,
   integer,
@@ -31,27 +26,13 @@ export const transaccion = pgTable("transaccion", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   tipo: tipoTransaccionEnum("tipo").$type<TransaccionTipo>().notNull(),
   fecha: date().notNull(),
-  monto: numeric({ precision: 8, scale: 2 }).notNull(),
+  monto: numeric({ precision: 8, scale: 2 }).notNull().default("0.00"),
   id_cuenta_origen: integer()
     .notNull()
     .references(() => cuenta.id),
   id_cuenta_destino: integer()
     .notNull()
     .references(() => cuenta.id),
-  descripcion: text(),
-})
-
-export const plantilla = pgTable("plantilla", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  tipo: tipoTransaccionEnum("tipo").$type<TransaccionTipo>().notNull(),
-  nombre: text().notNull(),
-  monto: numeric({ precision: 8, scale: 2 }).notNull(),
-  id_cuenta_origen: integer()
-    .references(() => cuenta.id)
-    .notNull(),
-  id_cuenta_destino: integer()
-    .references(() => cuenta.id)
-    .notNull(),
   descripcion: text(),
 })
 

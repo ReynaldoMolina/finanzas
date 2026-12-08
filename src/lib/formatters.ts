@@ -1,13 +1,10 @@
 import {
   format,
-  formatISO,
-  isAfter,
   isSameYear,
   isThisWeek,
   isToday,
   isYesterday,
   parseISO,
-  startOfWeek,
 } from "date-fns"
 import { es } from "date-fns/locale"
 
@@ -31,7 +28,7 @@ export function formatDate({
   short = false,
   natural = false,
 }: FormatDate) {
-  const parsedDate = typeof date === "string" ? parseISO(date) : new Date() // o parseISO(date)
+  const parsedDate = typeof date === "string" ? parseISO(date) : new Date()
   const now = new Date()
 
   if (natural) {

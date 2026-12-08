@@ -14,6 +14,7 @@ import Link from "next/link"
 import { SettingsIcon } from "lucide-react"
 import { ThemePicker } from "./theme-picker"
 import LogoutForm from "./forms/login/logout-form"
+import { SidebarTrigger } from "./ui/sidebar"
 
 interface SiteHeader {
   title: string
@@ -31,6 +32,7 @@ export function AppHeader({ title }: SiteHeader) {
 
   return (
     <header className="sticky top-0 z-20 flex w-full items-center gap-2 border-b bg-background px-2 py-1 md:px-3">
+      <SidebarTrigger />
       <span>{title}</span>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -52,7 +54,7 @@ export function AppHeader({ title }: SiteHeader) {
                 {user.name.substring(0, 1).toLocaleUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div className="grid flex-1 text-left leading-tight">
+            <div className="grid flex-1 text-left">
               <span className="truncate">{user.name}</span>
               <span className="truncate text-xs text-muted-foreground">
                 {user.email}

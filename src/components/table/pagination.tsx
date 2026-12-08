@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import {
   ChevronLeft,
@@ -11,7 +10,6 @@ import {
 import { Button } from "../ui/button"
 import { FilterLimit } from "./filter-limit"
 import { LinkButton } from "../link-button"
-import { ButtonGroup } from "../ui/button-group"
 
 export function Pagination({ totalPages }: { totalPages: number }) {
   const pathname = usePathname()

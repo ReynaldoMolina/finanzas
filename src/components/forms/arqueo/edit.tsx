@@ -245,7 +245,11 @@ export function EditArqueoForm({
           </FieldGroup>
         </FieldSet>
       </form>
-      <ResponsiveDrawerFooter formId={formId} isPending={isPending} />
+      <ResponsiveDrawerFooter
+        formId={formId}
+        isPending={isPending}
+        action="edit"
+      />
     </>
   )
 }

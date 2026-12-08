@@ -7,7 +7,7 @@ import { transaccionSchema } from "@/validation/schema"
 import { FieldGroup, FieldSet } from "../../ui/field"
 import { startTransition, useActionState } from "react"
 import { stateDefault } from "@/database/actions/state-message"
-import { SelectItemType, TransaccionById } from "@/types"
+import { GroupedSelectResult, SelectItemType, TransaccionById } from "@/types"
 import { useServerActionFeedback } from "@/hooks/use-server-status"
 import { ResponsiveDrawerFooter } from "../../responsive-drawer"
 import { TransaccionTipo, transaccionTipos } from "@/lib/tipos"
@@ -25,22 +25,12 @@ import { formDivStyle } from "@/lib/styles"
 
 interface CreateTransaccionForm {
   tipo: TransaccionTipo
-  monto?: string
-  origen?: string
-  destino?: string
-  descripcion?: string
-  cuentasOrigen: SelectItemType[]
-  cuentasDestino: SelectItemType[]
+  cuentas: GroupedSelectResult
 }
 
 export function CreateTransaccionForm({
   tipo,
-  monto,
-  origen,
-  destino,
-  descripcion,
-  cuentasOrigen,
-  cuentasDestino,
+  cuentas,
 }: CreateTransaccionForm) {
   const formId = "create-transaccion"
   const form = useForm<z.infer<typeof transaccionSchema>>({
@@ -48,10 +38,10 @@ export function CreateTransaccionForm({
     defaultValues: {
       tipo: tipo,
       fecha: dateToIso(new Date()),
-      monto: monto ?? "",
-      id_cuenta_origen: Number(origen) ?? undefined,
-      id_cuenta_destino: Number(destino) ?? undefined,
-      descripcion: descripcion ?? "",
+      monto: "",
+      id_cuenta_origen: undefined,
+      id_cuenta_destino: undefined,
+      descripcion: "",
     },
   })
 
@@ -114,14 +104,14 @@ export function CreateTransaccionForm({
             <FormComboBox
               control={form.control}
               name="id_cuenta_origen"
-              items={cuentasOrigen}
+              items={cuentas.origen}
               label={labelCategoria}
             />
 
             <FormComboBox
               control={form.control}
               name="id_cuenta_destino"
-              items={cuentasDestino}
+              items={cuentas.destino}
               label={labelCuenta}
             />
 
@@ -133,7 +123,12 @@ export function CreateTransaccionForm({
           </FieldGroup>
         </FieldSet>
       </form>
-      <ResponsiveDrawerFooter formId={formId} isPending={isPending} />
+      <ResponsiveDrawerFooter
+        formId={formId}
+        isPending={isPending}
+        action="create"
+        title="transacción"
+      />
     </>
   )
 }

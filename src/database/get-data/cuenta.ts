@@ -14,10 +14,19 @@ import { getAccountTotals } from "./ctes"
 export async function getCuentas(
   searchParams: SearchParamsProps
 ): Promise<{ data: CuentaPage[] }> {
-  const { movimientosCTE, totalesCTE } = getAccountTotals(searchParams)
+  const { movimientosCTE, totalesCTE } = await getAccountTotals(searchParams)
+  const searchTerm = searchParams?.search?.trim() || ""
+
+  const normalizeText = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+
+  const normalizedSearch = normalizeText(searchTerm)
 
   try {
-    // 1. Traer todas las cuentas con sus totales calculados
+    // 1. Traer todas las cuentas con sus totales calculados (sin filtrar aún para preservar jerarquía y saldos)
     const rows = await db
       .with(movimientosCTE, totalesCTE)
       .select({
@@ -26,11 +35,10 @@ export async function getCuentas(
         id_padre: cuenta.id_padre,
         is_group: cuenta.is_group,
         is_dollar: cuenta.is_dollar,
-        // saldo: sql<number>`COALESCE(${totalesCTE.saldoCuenta}, 0)`,
-        saldo: sql<number>`0`,
+        saldo: sql<number>`COALESCE(${totalesCTE.totalCuenta}, 0)`,
       })
       .from(cuenta)
-      // .leftJoin(totalesCTE, eq(cuenta.id, totalesCTE.cuentaId))
+      .leftJoin(totalesCTE, eq(cuenta.id, totalesCTE.cuentaId))
       .orderBy(asc(cuenta.id))
 
     // 2. Identificar las cuentas raíz
@@ -55,8 +63,8 @@ export async function getCuentas(
             id: child.id,
             nombre: child.nombre,
             is_group: child.is_group,
-            saldo: total,
             is_dollar: child.is_dollar,
+            saldo: total,
           }
         }
       })
@@ -64,14 +72,49 @@ export async function getCuentas(
       return {
         id: parentId,
         nombre: parent?.nombre ?? "Sin nombre",
-        saldo,
         is_group: parent?.is_group ?? false,
+        is_dollar: parent?.is_dollar ?? false,
+        saldo,
         children: mappedChildren,
       }
     }
 
     // 3. Generar la estructura final basada en las cuentas principales
-    const data = rootAccounts.map((cuenta) => buildSubtree(cuenta.id))
+    let data = rootAccounts.map((c) => buildSubtree(c.id))
+
+    // 4. Filtrar en memoria conservando padres si coincide un hijo (o mostrando descendientes si coincide el padre)
+    if (normalizedSearch) {
+      function filterTree(nodes: CuentaPage[]): CuentaPage[] {
+        const result: CuentaPage[] = []
+
+        for (const node of nodes) {
+          const matchesSelf = normalizeText(node.nombre).includes(
+            normalizedSearch
+          )
+          const filteredChildren = node.children
+            ? filterTree(node.children)
+            : []
+
+          if (matchesSelf) {
+            // Si el nodo coincide (ej. "Efectivo"), conservamos el nodo y sus hijos
+            result.push({
+              ...node,
+              children: node.children,
+            })
+          } else if (filteredChildren.length > 0) {
+            // Si no coincide el padre pero sí algún descendiente (ej. "Rey"), mantenemos la rama hasta ese hijo
+            result.push({
+              ...node,
+              children: filteredChildren,
+            })
+          }
+        }
+
+        return result
+      }
+
+      data = filterTree(data)
+    }
 
     return { data }
   } catch (error) {
@@ -175,35 +218,36 @@ export async function getCuentasByTipo({
 
 interface GetCuentasByTipoTransaccionParams {
   searchParams: SearchParamsProps
+  initialTipo?: TransaccionTipo
 }
 
 export async function getCuentasTransaccionCombobox({
   searchParams,
-}: GetCuentasByTipoTransaccionParams): Promise<{ data: GroupedSelectResult }> {
-  const tipo = searchParams.tipo as TransaccionTipo | undefined
+  initialTipo,
+}: GetCuentasByTipoTransaccionParams): Promise<{
+  cuentas: GroupedSelectResult
+}> {
+  const tipo = (searchParams.tipo as TransaccionTipo) ?? initialTipo
 
   if (!tipo) {
     return {
-      data: {
-        cuentasOrigen: [],
-        cuentasDestino: [],
+      cuentas: {
+        origen: [],
+        destino: [],
       },
     }
   }
 
   try {
-    const [{ data: activos }, { data: cuentasTipo }] = await Promise.all([
+    const [{ data: activos }, { data: cuentas }] = await Promise.all([
       getCuentasByTipo({ tipo: "Transferencia" }),
       getCuentasByTipo({ tipo }),
     ])
 
-    const cuentasOrigen = tipo === "Gasto" ? activos : cuentasTipo
-    const cuentasDestino = tipo === "Ingreso" ? activos : cuentasTipo
-
     return {
-      data: {
-        cuentasOrigen,
-        cuentasDestino,
+      cuentas: {
+        origen: cuentas,
+        destino: activos,
       },
     }
   } catch (error) {

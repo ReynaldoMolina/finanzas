@@ -1,4 +1,4 @@
-import { getCategoriasByTipoTransaccion } from "@/database/get-data/cuenta"
+import { getCuentasTransaccionCombobox } from "@/database/get-data/cuenta"
 import { getTransaccionById } from "@/database/get-data/transaccion"
 import { SearchParamsProps } from "@/types"
 import { notFound } from "next/navigation"
@@ -17,17 +17,10 @@ export async function TransaccionEditWrapper({
 
   if (!transaccion) return notFound()
 
-  const { cuentasOrigen, cuentasDestino } =
-    await getCategoriasByTipoTransaccion({
-      searchParams,
-      initialTipo: transaccion.tipo,
-    })
+  const { cuentas } = await getCuentasTransaccionCombobox({
+    searchParams,
+    initialTipo: transaccion.tipo,
+  })
 
-  return (
-    <EditTransaccionForm
-      transaccion={transaccion}
-      cuentasOrigen={cuentasOrigen}
-      cuentasDestino={cuentasDestino}
-    />
-  )
+  return <EditTransaccionForm transaccion={transaccion} cuentas={cuentas} />
 }

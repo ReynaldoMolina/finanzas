@@ -5,6 +5,7 @@ import { getAjustesCambioDolar } from "@/database/get-data/ajustes"
 import { EmptyList } from "../table/empty-list"
 import Link from "next/link"
 import { CuentaNode } from "../cuenta-node"
+import { TagIcon } from "lucide-react"
 
 export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const { data } = await getCuentas(searchParams)
@@ -29,20 +30,19 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const rangeString = Boolean(from && to) ? `&from=${from}&to=${to}` : ""
 
   return (
-    <div className="mt-4 max-w-2xl space-y-12">
-      {/* data */}
+    <div className="max-w-2xl">
       {data.map((cuenta) => {
         return (
-          <section key={cuenta.nombre} className="mb-10">
-            {/* Nivel 1: Cuenta Raíz (Activo, Pasivo, etc.) */}
-            <div className="mx-2.5 flex items-center gap-2 pb-2 font-semibold">
-              {/* <TagIcon size={17} /> */}
+          <section key={cuenta.nombre} className="mb-8 last:mb-0">
+            {/* Nivel 1: Cuenta Raíz */}
+            <div className="flex items-center gap-2 px-2.5 py-1.5">
+              <TagIcon size={16} />
               <Link href={`/cuenta/${cuenta.id}`} className="hover:underline">
                 {cuenta.nombre}
               </Link>
               <Link
                 href={`/transaccion?cuenta=${cuenta.nombre}${rangeString}`}
-                className="ml-auto hover:underline"
+                className="ml-auto font-mono hover:underline"
               >
                 {formatNumber(cuenta.saldo)}
               </Link>

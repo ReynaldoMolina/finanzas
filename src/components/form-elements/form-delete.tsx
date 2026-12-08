@@ -25,19 +25,20 @@ import {
 import { ServerStatus } from "@/types"
 import { useServerActionFeedback } from "@/hooks/use-server-status"
 import { stateDefault } from "@/database/actions/state-message"
+import { DeleteTransaccion } from "@/database/actions/transaccion"
 
 interface DeleteFormItemProps {
   id: number | string
   title?: string
   handleDelete: (
     prevState: ServerStatus,
-    payload: { id: number | string }
+    payload: DeleteTransaccion
   ) => Promise<ServerStatus>
 }
 
 export function DeleteFormItem({
   id,
-  title = "registro",
+  title,
   handleDelete,
 }: DeleteFormItemProps) {
   const [isPending, startTransition] = useTransition()
@@ -61,7 +62,7 @@ export function DeleteFormItem({
       </ItemMedia>
 
       <ItemContent>
-        <ItemTitle>Eliminar {title}</ItemTitle>
+        <ItemTitle>Eliminar{title && ` ${title}`}</ItemTitle>
       </ItemContent>
 
       <ItemActions>

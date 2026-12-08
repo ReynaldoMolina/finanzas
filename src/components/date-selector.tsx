@@ -1,29 +1,27 @@
 import { Dispatch, SetStateAction, useState } from "react"
 import { getCurrentMonth } from "@/lib/get-date"
-import { dateIsoToDate, dateToIso, formatDate } from "@/lib/formatters"
+import { dateIsoToDate, dateToIso } from "@/lib/formatters"
 import { SearchParamsProps } from "@/types"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "./ui/dialog"
-import { ToggleGroupItem } from "./ui/toggle-group"
 import { Button } from "./ui/button"
 import { useUpdateParams } from "@/hooks/use-update-params"
 import { DatePicker } from "./date-picker"
-import { CalendarIcon } from "lucide-react"
 import { Switch } from "./ui/switch"
 import { Label } from "./ui/label"
 import { Field, FieldGroup } from "./ui/field"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "./ui/drawer"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 interface DateSelector {
   searchParams: SearchParamsProps
-  isActive: boolean
+  isDrawerOpen: boolean
+  setIsDrawerOpen: Dispatch<SetStateAction<boolean>>
 }
 
 interface DateRange {
@@ -31,16 +29,20 @@ interface DateRange {
   to: string
 }
 
-export function DateSelector({ searchParams, isActive = false }: DateSelector) {
+export function DateSelector({
+  searchParams,
+  isDrawerOpen,
+  setIsDrawerOpen,
+}: DateSelector) {
   const { firstDay, lastDay } = getCurrentMonth()
   const { updateParams } = useUpdateParams()
+  const isMobile = useIsMobile()
 
-  const [open, setOpen] = useState(false)
-  const [isSingle, setIsSingle] = useState(false)
   const [range, setRange] = useState<DateRange>({
     from: searchParams?.from ?? firstDay,
     to: searchParams?.to ?? lastDay,
   })
+  const [isSingle, setIsSingle] = useState(false)
 
   function handleOpenChange(isOpen: boolean) {
     if (isOpen) {
@@ -49,47 +51,37 @@ export function DateSelector({ searchParams, isActive = false }: DateSelector) {
         to: searchParams?.to ?? lastDay,
       })
     }
-    setOpen(isOpen)
+    setIsDrawerOpen(isOpen)
   }
 
-  const buttonText = isActive
-    ? isSingle
-      ? formatDate({ date: range.from })
-      : `${formatDate({ date: range.from, short: true })} - ${formatDate({ date: range.to, short: true })}`
-    : ""
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <ToggleGroupItem value="Rango" className="text-xs">
-            <CalendarIcon className="size-3.5" />
-            {buttonText}
-            {!isActive && "Fecha"}
-          </ToggleGroupItem>
-        }
-      />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Filtrar fechas</DialogTitle>
-          <DialogDescription>
+    <Drawer
+      open={isDrawerOpen}
+      onOpenChange={handleOpenChange}
+      swipeDirection={isMobile ? "down" : "right"}
+      showSwipeHandle={isMobile}
+    >
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Seleccionar fecha</DrawerTitle>
+          <DrawerDescription>
             Elige el período que quieres filtrar.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-6">
+          </DrawerDescription>
+        </DrawerHeader>
+        <div className="flex flex-col gap-6 p-4">
           <div className="inline-flex gap-2">
             <Switch
               id="is-single"
               checked={isSingle}
               onCheckedChange={setIsSingle}
             />
-            <Label htmlFor="is-single">Seleccionar solo una fecha</Label>
+            <Label htmlFor="is-single">Seleccionar solo un día</Label>
           </div>
           <Field>
-            <FieldGroup className="xs:flex-row">
+            <FieldGroup>
               <DateRangePicker
                 name="from"
-                label="Desde"
+                label={isSingle ? "Fecha" : "Desde"}
                 range={range}
                 setRange={setRange}
               />
@@ -104,8 +96,7 @@ export function DateSelector({ searchParams, isActive = false }: DateSelector) {
             </FieldGroup>
           </Field>
         </div>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline">Cancelar</Button>} />
+        <DrawerFooter>
           <Button
             type="button"
             onClick={() => {
@@ -113,14 +104,14 @@ export function DateSelector({ searchParams, isActive = false }: DateSelector) {
                 from: range.from,
                 to: isSingle ? range.from : range.to,
               })
-              setOpen(false)
+              setIsDrawerOpen(false)
             }}
           >
-            Aceptar
+            Filtrar
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   )
 }
 

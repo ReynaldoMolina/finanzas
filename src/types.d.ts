@@ -7,6 +7,7 @@ export interface ServerStatus {
 }
 
 export type SortOrder = "asc" | "desc"
+export type FormAction = "create" | "edit"
 
 export interface SearchParamsProps {
   id?: string
@@ -16,16 +17,9 @@ export interface SearchParamsProps {
   // direction?: SortOrder
   page?: string
   limit?: string
-  // date range
   from?: string
   to?: string
-  id_categoria?: string
   tipo?: TransaccionTipo
-  cuenta_tipo?: CuentaTipo
-  monto?: string
-  origen?: string
-  destino?: string
-  descripcion?: string
 }
 
 export interface PageProps {
@@ -41,8 +35,8 @@ export interface SelectItemType {
 }
 
 export type GroupedSelectResult = {
-  cuentasOrigen: SelectItemType[]
-  cuentasDestino: SelectItemType[]
+  origen: SelectItemType[]
+  destino: SelectItemType[]
 }
 
 export interface Cuenta {
@@ -73,9 +67,7 @@ export interface TransaccionTablaType {
   tipo: TransaccionTipo
   fecha: string
   monto: string
-  categoria_origen: string
   cuenta_origen: string
-  categoria_destino: string
   cuenta_destino: string
   descripcion: string | null
 }

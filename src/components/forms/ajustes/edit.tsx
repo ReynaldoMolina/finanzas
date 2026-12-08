@@ -111,7 +111,7 @@ export function EditAjustesForm({ ajustes, cuentas }: EditAjustesFormProps) {
       <div className="flex flex-col gap-2">
         <Button type="submit" form={formId} disabled={isPending}>
           {isPending && <Spinner />}
-          Guardar ajustes
+          Guardar
         </Button>
       </div>
     </form>

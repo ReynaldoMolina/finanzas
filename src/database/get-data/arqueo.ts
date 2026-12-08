@@ -5,8 +5,8 @@ import {
   SelectItemType,
 } from "@/types"
 import { db } from ".."
-import { arqueo, cuenta } from "../schema/schema"
-import { asc, eq, sql, and, notExists, or, getColumns } from "drizzle-orm"
+import { ajustes, arqueo, cuenta } from "../schema/schema"
+import { asc, eq, sql, and, getColumns } from "drizzle-orm"
 import { getAccountTotals } from "./ctes"
 import { getSearchParams } from "./get-search-params"
 import { buildSearchFilter } from "./build-search-filter"
@@ -16,10 +16,43 @@ export async function getArqueos(searchParams: SearchParamsProps): Promise<{
   data: ArqueoPage[]
 }> {
   const { from, to } = getSearchParams(searchParams)
-  const { movimientosCTE, totalesCTE } = getAccountTotals({ from, to })
+  const { movimientosCTE, totalesCTE } = await getAccountTotals({ from, to })
   const { cambio_dolar } = await getAjustesCambioDolar()
 
   const filterBySearch = buildSearchFilter(searchParams, [cuenta.nombre])
+
+  const rutaEfectivoSubquery = db
+    .select({
+      id: sql<number>`id`.as("id"),
+      ruta: sql<string>`ruta`.as("ruta"),
+    })
+    .from(
+      sql`
+        (
+          WITH RECURSIVE arbol_efectivo AS (
+            SELECT
+              id,
+              nombre::text AS ruta
+            FROM ${cuenta}
+            WHERE id = (
+              SELECT ${ajustes.id_cuenta_efectivo}
+              FROM ${ajustes}
+              WHERE ${ajustes.id} = 1
+            )
+
+            UNION ALL
+
+            SELECT
+              c.id,
+              (ae.ruta || ' · ' || c.nombre)::text AS ruta
+            FROM ${cuenta} c
+            INNER JOIN arbol_efectivo ae ON c.id_padre = ae.id
+          )
+          SELECT id, ruta FROM arbol_efectivo
+        ) AS ruta_efectivo
+      `
+    )
+    .as("ruta_efectivo")
 
   const total = sql<number>`
     (
@@ -53,15 +86,18 @@ export async function getArqueos(searchParams: SearchParamsProps): Promise<{
       .select({
         id: arqueo.id,
         id_cuenta: arqueo.id_cuenta,
-        cuenta: cuenta.nombre,
+        cuenta: sql<string>`COALESCE(${rutaEfectivoSubquery.ruta}, ${cuenta.nombre})`,
         saldo: sql<number>`COALESCE(${totalesCTE.totalCuenta}, 0)`,
         total,
       })
       .from(arqueo)
       .innerJoin(cuenta, eq(arqueo.id_cuenta, cuenta.id))
       .leftJoin(totalesCTE, eq(cuenta.id, totalesCTE.cuentaId))
+      .leftJoin(rutaEfectivoSubquery, eq(rutaEfectivoSubquery.id, cuenta.id))
       .where(and(filterBySearch))
-      .orderBy(asc(cuenta.nombre))
+      .orderBy(
+        asc(sql`COALESCE(${rutaEfectivoSubquery.ruta}, ${cuenta.nombre})`)
+      )
 
     return { data }
   } catch (error) {
@@ -72,7 +108,7 @@ export async function getArqueos(searchParams: SearchParamsProps): Promise<{
 
 export async function getArqueoById(id: string): Promise<{ data: ArqueoById }> {
   try {
-    const { movimientosCTE, totalesCTE } = getAccountTotals({
+    const { movimientosCTE, totalesCTE } = await getAccountTotals({
       from: undefined,
       to: undefined,
     })
@@ -100,27 +136,70 @@ export async function getCuentasActivosArqueo(
   data: SelectItemType[]
 }> {
   try {
-    const parsedId = includeCuentaId ? Number(includeCuentaId) : -1
+    const [cuentaEfectivo] = await db
+      .select({ id: ajustes.id_cuenta_efectivo })
+      .from(ajustes)
+      .where(eq(ajustes.id, 1))
 
-    const data = await db
-      .select({
-        value: sql<string>`CAST(${cuenta.id} AS TEXT)`,
-        label: sql<string>`${cuentaCategoria.nombre} || ' · ' || ${cuenta.nombre}`,
-      })
-      .from(cuenta)
-      .innerJoin(cuentaCategoria, eq(cuenta.id_categoria, cuentaCategoria.id))
-      .where(
-        and(
-          eq(cuentaCategoria.tipo, "Activo"),
-          or(
-            notExists(
-              db.select().from(arqueo).where(eq(arqueo.id_cuenta, cuenta.id))
-            ),
-            eq(cuenta.id, parsedId)
-          )
+    if (!cuentaEfectivo) {
+      return { data: [] }
+    }
+
+    const includeId =
+      includeCuentaId !== undefined && includeCuentaId !== ""
+        ? Number(includeCuentaId)
+        : null
+    const hasIncludeId = includeId !== null && !Number.isNaN(includeId)
+
+    const result = await db.execute(sql`
+      WITH RECURSIVE cuenta_arbol AS (
+        -- 1. Construir la ruta completa desde las raíces (ej. Activos)
+        SELECT
+          id,
+          nombre,
+          id_padre,
+          is_group,
+          nombre::text AS ruta,
+          (id = ${cuentaEfectivo.id}) AS es_efectivo
+        FROM cuenta
+        WHERE id_padre IS NULL
+
+        UNION ALL
+
+        -- 2. Propagar la ruta y marcar todos los descendientes de id_cuenta_efectivo
+        SELECT
+          c.id,
+          c.nombre,
+          c.id_padre,
+          c.is_group,
+          (ca.ruta || ' · ' || c.nombre)::text AS ruta,
+          (ca.es_efectivo OR c.id = ${cuentaEfectivo.id}) AS es_efectivo
+        FROM cuenta c
+        INNER JOIN cuenta_arbol ca ON c.id_padre = ca.id
+      )
+      SELECT
+        CAST(ca.id AS TEXT) AS value,
+        ca.ruta AS label
+      FROM cuenta_arbol ca
+      WHERE (
+        ca.es_efectivo = TRUE
+        AND ca.is_group = FALSE
+        AND NOT EXISTS (
+          SELECT 1
+          FROM arqueo a
+          WHERE a.id_cuenta = ca.id
         )
       )
-      .orderBy(asc(cuentaCategoria.nombre), asc(cuenta.nombre))
+      ${hasIncludeId ? sql`OR ca.id = ${includeId}` : sql``}
+      ORDER BY ca.ruta ASC
+    `)
+
+    const rows = Array.isArray(result) ? result : result.rows
+
+    const data: SelectItemType[] = rows.map((row) => ({
+      value: String(row.value ?? ""),
+      label: String(row.label ?? ""),
+    }))
 
     return { data }
   } catch (error) {

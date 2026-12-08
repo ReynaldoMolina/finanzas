@@ -58,7 +58,12 @@ export function CreateArqueoForm({ cuentas }: CreateArqueoForm) {
           </FieldGroup>
         </FieldSet>
       </form>
-      <ResponsiveDrawerFooter formId={formId} isPending={isPending} />
+      <ResponsiveDrawerFooter
+        formId={formId}
+        isPending={isPending}
+        action="create"
+        title="arqueo"
+      />
     </>
   )
 }

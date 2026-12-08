@@ -32,7 +32,9 @@ export function FormSwitch<T extends FieldValues>({
           <Field orientation="horizontal">
             <FieldContent>
               <FieldTitle>{label}</FieldTitle>
-              <FieldDescription>{description}</FieldDescription>
+              {description && (
+                <FieldDescription>{description}</FieldDescription>
+              )}
             </FieldContent>
             <Switch
               id={field.name}

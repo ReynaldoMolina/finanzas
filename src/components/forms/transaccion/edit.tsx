@@ -7,12 +7,13 @@ import { transaccionSchema } from "@/validation/schema"
 import { FieldGroup, FieldSet } from "../../ui/field"
 import { startTransition, useActionState } from "react"
 import { stateDefault } from "@/database/actions/state-message"
-import { SelectItemType, TransaccionById } from "@/types"
+import { GroupedSelectResult, TransaccionById } from "@/types"
 import { useServerActionFeedback } from "@/hooks/use-server-status"
 import { ResponsiveDrawerFooter } from "../../responsive-drawer"
 import { TransaccionTipo, transaccionTipos } from "@/lib/tipos"
 import {
   deleteTransaccion,
+  duplicateTransaccion,
   updateTransaccion,
 } from "@/database/actions/transaccion"
 import { FormDatePicker } from "@/components/form-elements/form-date-picker"
@@ -25,17 +26,16 @@ import { useUpdateParams } from "@/hooks/use-update-params"
 import { FormComboBox } from "@/components/form-elements/form-combo-box"
 import { DeleteFormItem } from "@/components/form-elements/form-delete"
 import { formDivStyle } from "@/lib/styles"
+import { DuplicateFormItem } from "@/components/form-elements/form-duplicate"
 
 interface EditTransaccionForm {
   transaccion: TransaccionById
-  cuentasOrigen: SelectItemType[]
-  cuentasDestino: SelectItemType[]
+  cuentas: GroupedSelectResult
 }
 
 export function EditTransaccionForm({
   transaccion,
-  cuentasOrigen,
-  cuentasDestino,
+  cuentas,
 }: EditTransaccionForm) {
   const formId = "edit-transaccion"
   const form = useForm<z.infer<typeof transaccionSchema>>({
@@ -106,14 +106,14 @@ export function EditTransaccionForm({
             <FormComboBox
               control={form.control}
               name="id_cuenta_origen"
-              items={cuentasOrigen}
+              items={cuentas.origen}
               label={labelCategoria}
             />
 
             <FormComboBox
               control={form.control}
               name="id_cuenta_destino"
-              items={cuentasDestino}
+              items={cuentas.destino}
               label={labelCuenta}
             />
 
@@ -123,7 +123,12 @@ export function EditTransaccionForm({
               label="Descripción"
             />
           </FieldGroup>
-          <FieldGroup>
+          <FieldGroup className="gap-4">
+            <DuplicateFormItem
+              id={transaccion.id}
+              title="transacción"
+              handleDuplicate={duplicateTransaccion}
+            />
             <DeleteFormItem
               id={transaccion.id}
               title="transacción"
@@ -132,7 +137,11 @@ export function EditTransaccionForm({
           </FieldGroup>
         </FieldSet>
       </form>
-      <ResponsiveDrawerFooter formId={formId} isPending={isPending} />
+      <ResponsiveDrawerFooter
+        formId={formId}
+        isPending={isPending}
+        action="edit"
+      />
     </>
   )
 }

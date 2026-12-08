@@ -25,11 +25,13 @@ export function CuentaForm({ control, cuentas }: Props) {
           items={cuentas}
           label="Cuenta padre"
         />
+      </FieldGroup>
+      <FieldGroup className="gap-4">
         <FormSwitch
           control={control}
           name="is_group"
           label="Cuenta de grupo"
-          description="Organiza otras cuentas dentro de esta y suma sus saldos."
+          description="Organiza otras cuentas y suma sus saldos."
         />
         <FormSwitch
           control={control}
