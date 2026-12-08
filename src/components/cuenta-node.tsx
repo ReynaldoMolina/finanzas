@@ -58,7 +58,7 @@ export function CuentaNode({
         />
 
         {/* Renderizado recursivo de los hijos de este grupo */}
-        <CollapsibleContent className="pl-4">
+        <CollapsibleContent className="pl-6">
           {cuenta.children && cuenta.children.length > 0 ? (
             cuenta.children.map((child) => (
               <CuentaNode

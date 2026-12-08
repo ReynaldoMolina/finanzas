@@ -14,7 +14,6 @@ import Link from "next/link"
 import { SettingsIcon } from "lucide-react"
 import { ThemePicker } from "./theme-picker"
 import LogoutForm from "./forms/login/logout-form"
-import { SidebarTrigger } from "./ui/sidebar"
 
 interface SiteHeader {
   title: string
@@ -32,7 +31,7 @@ export function AppHeader({ title }: SiteHeader) {
 
   return (
     <header className="sticky top-0 z-20 flex w-full items-center gap-2 border-b bg-background px-2 py-1 md:px-3">
-      <SidebarTrigger />
+      {/* <SidebarTrigger /> */}
       <span>{title}</span>
       <DropdownMenu>
         <DropdownMenuTrigger

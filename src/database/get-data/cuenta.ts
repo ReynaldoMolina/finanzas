@@ -7,9 +7,10 @@ import {
 } from "@/types"
 import { db } from ".."
 import { ajustes, cuenta } from "../schema/schema"
-import { eq, asc, sql } from "drizzle-orm"
+import { eq, asc, sql, or, inArray } from "drizzle-orm"
 import { TransaccionTipo } from "@/lib/tipos"
 import { getAccountTotals } from "./ctes"
+import { getAjustes } from "./ajustes"
 
 export async function getCuentas(
   searchParams: SearchParamsProps

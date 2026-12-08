@@ -1,7 +1,7 @@
 import { getCuentas } from "@/database/get-data/cuenta"
 import { PageWrapperType } from "@/types"
 import { formatNumber } from "@/lib/formatters"
-import { getAjustesCambioDolar } from "@/database/get-data/ajustes"
+import { getAjustes, getAjustesCambioDolar } from "@/database/get-data/ajustes"
 import { EmptyList } from "../table/empty-list"
 import Link from "next/link"
 import { CuentaNode } from "../cuenta-node"
@@ -10,20 +10,20 @@ import { TagIcon } from "lucide-react"
 export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const { data } = await getCuentas(searchParams)
   const { cambio_dolar } = await getAjustesCambioDolar()
+  const { data: ajustes } = await getAjustes()
 
   if (data.length <= 0) return <EmptyList />
 
-  // const gastos = data.find((item) => item.nombre === "Gasto")
-  // const ingresos = data.find((item) => item.nombre === "Ingreso")
+  const gastos = data.find((e) => e.id === ajustes.id_cuenta_gastos)
+  const ingresos = data.find((e) => e.id === ajustes.id_cuenta_ingresos)
 
-  // const salario = ingresos?.categorias.find((e) => e.id === 6) ?? undefined
-  // const pedidosYa = salario?.cuentas.find((e) => e.id === 46)?.saldo ?? 0
+  // const pedidosYa = data?.find((e) => e.id === 46)?.saldo ?? 0
+  // const deducciones = data?.find((e) => e.id === 77)?.saldo ?? 0
+  // const moto = data?.find((e) => e.id === 75)?.saldo ?? 0
 
-  // const deducciones = gastos?.categorias.find((e) => e.id === 9)?.subtotal ?? 0
-  // const moto = gastos?.categorias.find((e) => e.id === 8)?.subtotal ?? 0
-
-  // const utilidad = (ingresos?.subtotal ?? 0) - (gastos?.subtotal ?? 0)
+  const utilidad = (ingresos?.saldo ?? 0) - (gastos?.saldo ?? 0)
   // const gananciaPeya = pedidosYa - deducciones - moto
+  const gananciaPeya = 0
 
   const from = searchParams.from ?? ""
   const to = searchParams.to ?? ""
@@ -35,7 +35,7 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
         return (
           <section key={cuenta.nombre} className="mb-8 last:mb-0">
             {/* Nivel 1: Cuenta Raíz */}
-            <div className="flex items-center gap-2 px-2.5 py-1.5">
+            <div className="flex items-center gap-2 px-2.5 py-1.5 font-semibold">
               <TagIcon size={16} />
               <Link href={`/cuenta/${cuenta.id}`} className="hover:underline">
                 {cuenta.nombre}
@@ -68,7 +68,7 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
         )
       })}
 
-      {/* {data.length > 0 ? (
+      {data.length > 0 ? (
         <section className="space-y-0">
           <div className="mx-2.5 flex items-center gap-2 pb-2 font-semibold">
             <TagIcon size={16} />
@@ -79,15 +79,19 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
           <ul className="ml-6">
             <li className="flex items-center gap-2 px-2.5 py-2 text-muted-foreground not-last:border-b">
               <span>Ingresos - Gastos</span>
-              <span className="ml-auto">{formatNumber(utilidad)}</span>
+              <span className="ml-auto font-mono">
+                {formatNumber(utilidad)}
+              </span>
             </li>
             <li className="flex items-center gap-2 px-2.5 py-2 text-muted-foreground not-last:border-b">
               <span>PedidosYa</span>
-              <span className="ml-auto">{formatNumber(gananciaPeya)}</span>
+              <span className="ml-auto font-mono">
+                {formatNumber(gananciaPeya)}
+              </span>
             </li>
           </ul>
         </section>
-      ) : null} */}
+      ) : null}
     </div>
   )
 }
