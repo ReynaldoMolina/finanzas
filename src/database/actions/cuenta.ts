@@ -7,12 +7,12 @@ import {
   stateCreateError,
   stateCreateSuccess,
 } from "./state-message"
-import { CuentaById, ServerStatus } from "@/types"
+import { Cuenta, ServerStatus } from "@/types"
 import { db } from ".."
 import { cuenta } from "../schema/schema"
 
 interface CreateCuenta {
-  values: CuentaById
+  values: Cuenta
 }
 
 export async function createCuenta(
@@ -31,7 +31,7 @@ export async function createCuenta(
 
 interface UpdateCuenta {
   id: number | string
-  values: CuentaById
+  values: Cuenta
 }
 
 export async function updateCuenta(

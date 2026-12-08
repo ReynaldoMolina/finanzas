@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { cuentaSchema } from "@/validation/schema"
 import { startTransition, useActionState } from "react"
 import { stateDefault } from "@/database/actions/state-message"
-import { CuentaById, SelectItemType } from "@/types"
+import { Cuenta, SelectItemType } from "@/types"
 import { createCuenta } from "@/database/actions/cuenta"
 import { useServerActionFeedback } from "@/hooks/use-server-status"
 import { ResponsiveDrawerFooter } from "../../responsive-drawer"
@@ -36,7 +36,7 @@ export function CreateCuentaForm({ cuentas }: CreateCuentaFormProps) {
 
   function onSubmit(values: z.infer<typeof cuentaSchema>) {
     startTransition(() => {
-      formAction({ values: values as CuentaById })
+      formAction({ values: values as Cuenta })
     })
   }
 
