@@ -5,7 +5,7 @@ import { getAjustes, getAjustesCambioDolar } from "@/database/get-data/ajustes"
 import { EmptyList } from "../table/empty-list"
 import Link from "next/link"
 import { CuentaNode } from "../cuenta-node"
-import { TagIcon } from "lucide-react"
+import { DotIcon, TagIcon } from "lucide-react"
 
 export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const { data } = await getCuentas(searchParams)
@@ -29,6 +29,17 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const to = searchParams.to ?? ""
   const rangeString = Boolean(from && to) ? `&from=${from}&to=${to}` : ""
 
+  const utilidades = [
+    {
+      label: "Ingresos - Gastos",
+      value: utilidad,
+    },
+    {
+      label: "PedidosYa",
+      value: gananciaPeya,
+    },
+  ]
+
   return (
     <div className="max-w-2xl">
       {data.map((cuenta) => {
@@ -40,12 +51,12 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
               <Link href={`/cuenta/${cuenta.id}`} className="hover:underline">
                 {cuenta.nombre}
               </Link>
-              <Link
-                href={`/transaccion?cuenta=${cuenta.nombre}${rangeString}`}
-                className="ml-auto font-mono hover:underline"
+              <span
+                // href={`/transaccion?cuenta=${cuenta.nombre}${rangeString}`}
+                className="ml-auto font-mono"
               >
                 {formatNumber(cuenta.saldo)}
-              </Link>
+              </span>
             </div>
 
             {cuenta.children && cuenta.children.length > 0 ? (
@@ -70,25 +81,24 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
 
       {data.length > 0 ? (
         <section className="space-y-0">
-          <div className="mx-2.5 flex items-center gap-2 pb-2 font-semibold">
+          <div className="mx-2.5 flex items-center gap-2 font-semibold">
             <TagIcon size={16} />
             <h2>Utilidad</h2>
-            <span className="ml-auto"></span>
           </div>
 
-          <ul className="ml-6">
-            <li className="flex items-center gap-2 px-2.5 py-2 text-muted-foreground not-last:border-b">
-              <span>Ingresos - Gastos</span>
-              <span className="ml-auto font-mono">
-                {formatNumber(utilidad)}
-              </span>
-            </li>
-            <li className="flex items-center gap-2 px-2.5 py-2 text-muted-foreground not-last:border-b">
-              <span>PedidosYa</span>
-              <span className="ml-auto font-mono">
-                {formatNumber(gananciaPeya)}
-              </span>
-            </li>
+          <ul className="ml-4">
+            {utilidades.map((item, index) => (
+              <li
+                key={index}
+                className="flex h-9 items-center gap-1.5 px-2.5 not-last:border-b"
+              >
+                <DotIcon size={17} />
+                <span>{item.label}</span>
+                <span className="ml-auto font-mono">
+                  {formatNumber(item.value)}
+                </span>
+              </li>
+            ))}
           </ul>
         </section>
       ) : null}

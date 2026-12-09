@@ -33,7 +33,7 @@ export function CuentaNode({
               variant="secondary"
               className="w-full justify-between bg-secondary/50"
             >
-              <div className="flex items-center gap-2">
+              <div className="inline-flex items-center gap-2">
                 <ChevronRight className="transition-transform group-data-panel-open/button:rotate-90" />
                 <Link
                   href={`/cuenta/${cuenta.id}`}
@@ -58,7 +58,7 @@ export function CuentaNode({
         />
 
         {/* Renderizado recursivo de los hijos de este grupo */}
-        <CollapsibleContent className="pl-6">
+        <CollapsibleContent className="pl-4">
           {cuenta.children && cuenta.children.length > 0 ? (
             cuenta.children.map((child) => (
               <CuentaNode
@@ -80,13 +80,13 @@ export function CuentaNode({
 
   // Si es una cuenta de movimiento final (hoja)
   return (
-    <div className="flex items-center gap-2 border-b py-2 pr-2.5 pl-1.5 text-sm text-muted-foreground last:border-b-0">
+    <div className="flex h-9 items-center gap-1.5 px-2.5 not-last:border-b">
+      <DotIcon size={17} />
       <Link
         href={`/cuenta/${cuenta.id}`}
         className="inline-flex items-center gap-1 hover:underline"
         onClick={(e) => e.stopPropagation()}
       >
-        <DotIcon />
         {cuenta.nombre}
       </Link>
       <Link

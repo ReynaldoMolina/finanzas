@@ -1,7 +1,6 @@
 "use client"
 
 import { formatNumber } from "@/lib/formatters"
-import { CheckIcon, XIcon } from "lucide-react"
 import { ArqueoPage } from "@/types"
 import { EmptyList } from "./empty-list"
 import Link from "next/link"
@@ -35,7 +34,7 @@ export function ArqueoTable({ data }: DataTableProps) {
                 <CardTitle>{item.cuenta}</CardTitle>
 
                 {!cuadrado && (
-                  <CardDescription className="text-red-500 dark:text-red-400">
+                  <CardDescription className="text-xs">
                     {`
                     ${diferencia > 0 ? "Sobran" : "Faltan"}
                     ${formatNumber(diferencia)}
