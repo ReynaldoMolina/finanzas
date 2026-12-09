@@ -1,7 +1,7 @@
 "use client"
 
 import { formatNumber } from "@/lib/formatters"
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, DotIcon } from "lucide-react"
 import {
   Collapsible,
   CollapsibleContent,
@@ -80,12 +80,13 @@ export function CuentaNode({
 
   // Si es una cuenta de movimiento final (hoja)
   return (
-    <div className="flex items-center gap-2 border-b py-2 pr-2.5 pl-3 text-sm text-muted-foreground last:border-b-0">
+    <div className="flex items-center gap-2 border-b py-2 pr-2.5 pl-2 text-sm text-muted-foreground last:border-b-0">
       <Link
         href={`/cuenta/${cuenta.id}`}
-        className="hover:underline"
+        className="inline-flex items-center gap-1 hover:underline"
         onClick={(e) => e.stopPropagation()}
       >
+        <DotIcon />
         {cuenta.nombre}
       </Link>
       <Link

@@ -1,11 +1,17 @@
 "use client"
 
 import { formatNumber } from "@/lib/formatters"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, XIcon } from "lucide-react"
 import { ArqueoPage } from "@/types"
 import { EmptyList } from "./empty-list"
 import Link from "next/link"
-import { Card, CardAction, CardHeader, CardTitle } from "../ui/card"
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card"
 
 interface DataTableProps {
   data: ArqueoPage[]
@@ -25,16 +31,18 @@ export function ArqueoTable({ data }: DataTableProps) {
         return (
           <Link key={item.id} href={`/arqueo/${item.id}`}>
             <Card size="sm">
-              <CardHeader className="gap-0">
+              <CardHeader className={cuadrado ? "gap-0" : ""}>
                 <CardTitle>{item.cuenta}</CardTitle>
+
+                {!cuadrado && (
+                  <CardDescription className="text-red-500 dark:text-red-400">
+                    {`
+                    ${diferencia > 0 ? "Sobran" : "Faltan"}
+                    ${formatNumber(diferencia)}
+                  `}
+                  </CardDescription>
+                )}
                 <CardAction className="flex gap-4">
-                  {cuadrado ? (
-                    <CheckIcon size={20} className="text-green-600" />
-                  ) : (
-                    <span className="font-mono text-red-400">
-                      {formatNumber(diferencia)}
-                    </span>
-                  )}
                   <span className="font-mono font-semibold">
                     {formatNumber(Number(item.saldo))}
                   </span>

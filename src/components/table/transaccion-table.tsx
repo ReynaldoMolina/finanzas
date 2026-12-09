@@ -62,7 +62,7 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
                       {item.cuenta_destino}
                     </span>
                   </CardDescription>
-                  <CardAction className="flex flex-col items-end gap-2.5">
+                  <CardAction className="flex flex-col items-end gap-2">
                     <span className={cn("font-mono font-semibold", textColor)}>
                       {sign}
                       {formatNumber(Number(item.monto))}
