@@ -80,7 +80,7 @@ export function CuentaNode({
 
   // Si es una cuenta de movimiento final (hoja)
   return (
-    <div className="flex items-center gap-2 border-b py-2 pr-2.5 pl-2 text-sm text-muted-foreground last:border-b-0">
+    <div className="flex items-center gap-2 border-b py-2 pr-2.5 pl-1.5 text-sm text-muted-foreground last:border-b-0">
       <Link
         href={`/cuenta/${cuenta.id}`}
         className="inline-flex items-center gap-1 hover:underline"
@@ -98,7 +98,6 @@ export function CuentaNode({
           `$${formatNumber(cuenta.saldo / cambio_dolar)} | `}
         {formatNumber(cuenta.saldo ?? 0)}
       </Link>
-      {/* )} */}
     </div>
   )
 }

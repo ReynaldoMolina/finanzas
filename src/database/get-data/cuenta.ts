@@ -40,7 +40,7 @@ export async function getCuentas(
       })
       .from(cuenta)
       .leftJoin(totalesCTE, eq(cuenta.id, totalesCTE.cuentaId))
-      .orderBy(asc(cuenta.id))
+      .orderBy(asc(cuenta.nombre))
 
     // 2. Identificar las cuentas raíz
     const rootAccounts = rows.filter((r) => r.id_padre === null)

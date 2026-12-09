@@ -17,13 +17,13 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const gastos = data.find((e) => e.id === ajustes.id_cuenta_gastos)
   const ingresos = data.find((e) => e.id === ajustes.id_cuenta_ingresos)
 
-  // const pedidosYa = data?.find((e) => e.id === 46)?.saldo ?? 0
-  // const deducciones = data?.find((e) => e.id === 77)?.saldo ?? 0
-  // const moto = data?.find((e) => e.id === 75)?.saldo ?? 0
+  const salario = ingresos?.children?.find((e) => e.id === 71)
+  const pedidosYa = salario?.children?.find((e) => e.id === 46)?.saldo ?? 0
+  const deducciones = gastos?.children?.find((e) => e.id === 77)?.saldo ?? 0
+  const moto = gastos?.children?.find((e) => e.id === 75)?.saldo ?? 0
 
   const utilidad = (ingresos?.saldo ?? 0) - (gastos?.saldo ?? 0)
-  // const gananciaPeya = pedidosYa - deducciones - moto
-  const gananciaPeya = 0
+  const gananciaPeya = pedidosYa - deducciones - moto
 
   const from = searchParams.from ?? ""
   const to = searchParams.to ?? ""
