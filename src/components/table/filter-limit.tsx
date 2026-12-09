@@ -19,9 +19,9 @@ interface FilterLimitProps {
 }
 
 export function FilterLimit({ searchParams, totalPages }: FilterLimitProps) {
-  const limitParam = searchParams.get("limit") || "20"
+  const limitParam = searchParams.get("limit") || String(ITEMS_PER_PAGE)
   const { updateParams } = useUpdateParams()
-  const options = [20, 50, 100]
+  const options = [10, 20, 50, 100, 200]
 
   function handleChange(newLimit: string | null) {
     if (newLimit === null) return
@@ -34,7 +34,7 @@ export function FilterLimit({ searchParams, totalPages }: FilterLimitProps) {
     <Select
       value={limitParam}
       onValueChange={handleChange}
-      disabled={totalPages <= 1}
+      // disabled={totalPages <= 1}
     >
       <SelectTrigger>
         <SelectValue placeholder="Seleccionar" />

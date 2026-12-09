@@ -34,7 +34,7 @@ export function ArqueoTable({ data }: DataTableProps) {
                 <CardTitle>{item.cuenta}</CardTitle>
 
                 {!cuadrado && (
-                  <CardDescription className="text-xs">
+                  <CardDescription className="text-xs text-destructive">
                     {`
                     ${diferencia > 0 ? "Sobran" : "Faltan"}
                     ${formatNumber(diferencia)}

@@ -78,7 +78,9 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
         })}
         <Card size="sm" className="bg-muted/50">
           <CardHeader className="gap-0">
-            <CardTitle className="truncate text-sm">Total</CardTitle>
+            <CardTitle className="truncate text-sm">
+              Total: {data.length}
+            </CardTitle>
             <CardAction className="font-mono font-semibold">
               {formatNumber(totalMonto)}
             </CardAction>

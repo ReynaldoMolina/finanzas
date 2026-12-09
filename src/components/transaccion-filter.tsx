@@ -56,7 +56,7 @@ export function TransaccionFilter() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => updateParams({ tipo: null, search_field: null })}
+                onClick={() => updateParams({ tipo: null })}
               >
                 <FunnelXIcon />
                 Limpiar
@@ -96,7 +96,7 @@ export function TransaccionFilter() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => updateParams({ tipo: null, search_field: null })}
+                onClick={() => updateParams({ search_field: null })}
               >
                 <FunnelXIcon />
                 Limpiar

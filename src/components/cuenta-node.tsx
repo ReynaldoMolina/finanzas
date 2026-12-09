@@ -31,7 +31,7 @@ export function CuentaNode({
           render={
             <Button
               variant="secondary"
-              className="w-full justify-between bg-secondary/50"
+              className="w-full justify-between dark:bg-secondary/50"
             >
               <div className="inline-flex items-center gap-2">
                 <ChevronRight className="transition-transform group-data-panel-open/button:rotate-90" />

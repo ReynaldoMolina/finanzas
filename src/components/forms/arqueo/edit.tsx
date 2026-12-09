@@ -216,7 +216,7 @@ export function EditArqueoForm({
                     </td>
                     <td
                       className={cn(
-                        cuadrado ? "" : "text-red-600 dark:text-red-400",
+                        cuadrado ? "" : "text-destructive",
                         "h-5.5 max-w-20 border px-1 text-right"
                       )}
                     >
