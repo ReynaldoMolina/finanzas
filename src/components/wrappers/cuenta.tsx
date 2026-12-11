@@ -18,7 +18,8 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
   const ingresos = data.find((e) => e.id === ajustes.id_cuenta_ingresos)
 
   const salario = ingresos?.children?.find((e) => e.id === 71)
-  const pedidosYa = salario?.children?.find((e) => e.id === 46)?.saldo ?? 0
+  const salarioRey = salario?.children?.find((e) => e.id === 85)
+  const pedidosYa = salarioRey?.children?.find((e) => e.id === 46)?.saldo ?? 0
   const deducciones = gastos?.children?.find((e) => e.id === 77)?.saldo ?? 0
   const moto = gastos?.children?.find((e) => e.id === 75)?.saldo ?? 0
 

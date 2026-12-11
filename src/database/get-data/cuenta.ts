@@ -7,10 +7,9 @@ import {
 } from "@/types"
 import { db } from ".."
 import { ajustes, cuenta } from "../schema/schema"
-import { eq, asc, sql, or, inArray } from "drizzle-orm"
+import { eq, asc, sql } from "drizzle-orm"
 import { TransaccionTipo } from "@/lib/tipos"
 import { getAccountTotals } from "./ctes"
-import { getAjustes } from "./ajustes"
 
 export async function getCuentas(
   searchParams: SearchParamsProps
@@ -267,6 +266,7 @@ export async function getCuentasCombobox(): Promise<{
           id,
           nombre,
           id_padre,
+          is_group,
           nombre::text AS ruta
         FROM cuenta
         WHERE id_padre IS NULL
@@ -277,6 +277,7 @@ export async function getCuentasCombobox(): Promise<{
           cuenta.id,
           cuenta.nombre,
           cuenta.id_padre,
+          cuenta.is_group,
           (cuenta_arbol.ruta || ' · ' || cuenta.nombre)::text AS ruta
         FROM cuenta
         INNER JOIN cuenta_arbol ON cuenta.id_padre = cuenta_arbol.id
@@ -285,6 +286,7 @@ export async function getCuentasCombobox(): Promise<{
         CAST(id AS TEXT) AS value,
         ruta AS label
       FROM cuenta_arbol
+      WHERE is_group = TRUE
       ORDER BY ruta ASC
     `)
 
