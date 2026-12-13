@@ -8,7 +8,15 @@ import TransaccionWrapper from "@/components/wrappers/transaccion"
 import { TransaccionFilter } from "@/components/transaccion-filter"
 import { Loading } from "@/components/loading"
 import { PlusIcon } from "lucide-react"
-import { LinkButton } from "@/components/link-button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { TRANSACCION_TIPO } from "@/lib/tipos"
+import Link from "next/link"
 
 const title = "Transacciones"
 
@@ -21,10 +29,26 @@ export default async function Page({ searchParams }: PageProps) {
       <PageWrapper>
         <div className="flex flex-wrap gap-2">
           <SearchInput>
-            <LinkButton href="/transaccion/crear">
-              <PlusIcon />
-              Nuevo
-            </LinkButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button>
+                    <PlusIcon />
+                    Nuevo
+                  </Button>
+                }
+              />
+              <DropdownMenuContent>
+                {TRANSACCION_TIPO.map((item) => (
+                  <DropdownMenuItem
+                    key={item}
+                    render={<Link href={`transaccion/crear?tipo=${item}`} />}
+                  >
+                    {item}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SearchInput>
           <DateRangeButtons searchParams={await searchParams} />
           <TransaccionFilter />
