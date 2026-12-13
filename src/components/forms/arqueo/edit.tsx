@@ -232,8 +232,8 @@ export function EditArqueoForm({
         </FieldSet>
       </form>
       <DrawerFooter>
-        <div className="flex justify-between gap-2 px-2 pt-2">
-          <span>
+        <div className="flex gap-2 px-2 pt-2">
+          <span className={cn(!cuadrado ? "text-destructive" : "")}>
             {diferencia === 0 ? "Bien" : diferencia > 0 ? "Sobran" : "Faltan"}{" "}
             {!cuadrado && (
               <span className="text-destructive">
@@ -241,7 +241,7 @@ export function EditArqueoForm({
               </span>
             )}
           </span>
-          <span>
+          <span className="ml-auto">
             {formatNumber(granTotalNIO)} / {formatNumber(arqueo.saldo)}
           </span>
         </div>

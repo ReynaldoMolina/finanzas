@@ -48,9 +48,14 @@ export function ArqueoTable({ data }: DataTableProps) {
     })
   }
 
-  const totalSeleccionado = data.reduce((acc, item) => {
+  const totalDiferencia = data.reduce((acc, item) => {
     if (!selectedIds.includes(item.id)) return acc
-    return acc + ((item.total || 0) - item.saldo)
+
+    const saldo = Number(item.saldo) || 0
+    const total = Number(item.total) || 0
+    const diferencia = total - saldo
+
+    return acc + diferencia
   }, 0)
 
   return (
@@ -63,12 +68,14 @@ export function ArqueoTable({ data }: DataTableProps) {
           onPressedChange={handleToggleSumMode}
         >
           <ListChecks />
-          Sumar
+          Ver diferencia
         </Toggle>
         {sumMode && (
-          <span className="font-mono text-sm font-medium">
-            {`Total: ${formatNumber(totalSeleccionado)}`}
-          </span>
+          <div className="flex gap-2">
+            <span className="font-mono text-sm font-medium">
+              {formatNumber(totalDiferencia)}
+            </span>
+          </div>
         )}
       </div>
       {data.map((item) => {
