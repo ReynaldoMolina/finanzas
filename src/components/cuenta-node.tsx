@@ -44,7 +44,7 @@ export function CuentaNode({
                 </Link>
               </div>
               <Link
-                href={`/transaccion?search=${cuenta.nombre}&cuenta=${cuenta.nombre}&search_field=Categoría${rangeString}`}
+                href={`/transaccion?search=${cuenta.ruta}${rangeString}`}
                 className="font-mono hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -90,7 +90,7 @@ export function CuentaNode({
         {cuenta.nombre}
       </Link>
       <Link
-        href={`/transaccion?cuenta=${cuenta.nombre}&search_field=Categoría&search=${cuenta.nombre}${rangeString}`}
+        href={`/transaccion?search=${cuenta.ruta}${rangeString}`}
         className="ml-auto font-mono hover:underline"
       >
         {cuenta.is_dollar &&

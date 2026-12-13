@@ -49,6 +49,7 @@ export interface Cuenta {
 
 export interface CuentaPage extends Cuenta {
   saldo: number
+  ruta: string
   children?: CuentaPage[] | undefined
 }
 

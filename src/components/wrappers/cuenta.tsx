@@ -52,10 +52,7 @@ export async function CuentaWrapper({ searchParams }: PageWrapperType) {
               <Link href={`/cuenta/${cuenta.id}`} className="hover:underline">
                 {cuenta.nombre}
               </Link>
-              <span
-                // href={`/transaccion?cuenta=${cuenta.nombre}${rangeString}`}
-                className="ml-auto font-mono"
-              >
+              <span className="ml-auto font-mono">
                 {formatNumber(cuenta.saldo)}
               </span>
             </div>

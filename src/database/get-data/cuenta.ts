@@ -45,23 +45,32 @@ export async function getCuentas(
     const rootAccounts = rows.filter((r) => r.id_padre === null)
 
     // Función recursiva para construir el árbol y acumular saldos de grupos
-    function buildSubtree(parentId: number): CuentaPage {
+    function buildSubtree(parentId: number, rutaPadre = ""): CuentaPage {
       const children = rows.filter((r) => r.id_padre === parentId)
       const parent = rows.find((r) => r.id === parentId)
+      const nombrePadre = parent?.nombre ?? "Sin nombre"
 
       let saldo = 0
 
       const mappedChildren: CuentaPage[] = children.map((child) => {
+        const rutaHijo = rutaPadre
+          ? `${rutaPadre} · ${child.nombre}`
+          : child.nombre
+
         if (child.is_group) {
-          const subNode = buildSubtree(child.id)
+          const subNode = buildSubtree(child.id, rutaHijo)
           saldo += subNode.saldo
-          return subNode
+          return {
+            ...subNode,
+            ruta: rutaHijo,
+          }
         } else {
           const total = Number(child.saldo)
           saldo += total
           return {
             id: child.id,
             nombre: child.nombre,
+            ruta: rutaHijo,
             is_group: child.is_group,
             is_dollar: child.is_dollar,
             saldo: total,
@@ -71,10 +80,10 @@ export async function getCuentas(
 
       return {
         id: parentId,
-        nombre: parent?.nombre ?? "Sin nombre",
-        is_group: parent?.is_group ?? false,
-        is_dollar: parent?.is_dollar ?? false,
+        nombre: nombrePadre,
+        ruta: rutaPadre,
         saldo,
+        is_group: parent?.is_group ?? false,
         children: mappedChildren,
       }
     }
