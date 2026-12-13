@@ -82,7 +82,6 @@ export function ResponsiveDrawerFooter({
         {isPending && <Spinner />}
         {title ? `${buttonAction} ${title}` : buttonAction}
       </Button>
-      {/* <DrawerClose render={<Button variant="outline" />}>Cancelar</DrawerClose> */}
     </DrawerFooter>
   )
 }

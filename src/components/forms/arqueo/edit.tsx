@@ -18,6 +18,9 @@ import { evaluarSuma } from "@/lib/evaluar-suma"
 import { FormInputTable } from "@/components/form-elements/form-input-table"
 import { formatNumber } from "@/lib/formatters"
 import { cn } from "@/lib/utils"
+import { DrawerFooter } from "@/components/ui/drawer"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 
 interface EditArqueoFormProps {
   arqueo: ArqueoById
@@ -194,7 +197,7 @@ export function EditArqueoForm({
                       ${formatNumber(granTotalNIO / cambio_dolar)}
                     </td>
                     <td className="min-w-25 border px-1 text-right">
-                      {formatNumber(granTotalNIO)}
+                      C${formatNumber(granTotalNIO)}
                     </td>
                   </tr>
                   <tr>
@@ -203,27 +206,7 @@ export function EditArqueoForm({
                       ${formatNumber(totalDolares)}
                     </td>
                     <td className="min-w-25 border px-1 text-right">
-                      {formatNumber(totalCordobas)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="border px-1 text-right">
-                      {diferencia === 0
-                        ? "Bien"
-                        : diferencia > 0
-                          ? "Sobran"
-                          : "Faltan"}
-                    </td>
-                    <td
-                      className={cn(
-                        cuadrado ? "" : "text-destructive",
-                        "h-5.5 max-w-20 border px-1 text-right"
-                      )}
-                    >
-                      {formatNumber(diferencia)}
-                    </td>
-                    <td className="min-w-25 border px-1 text-right">
-                      {formatNumber(arqueo.saldo)}
+                      C${formatNumber(totalCordobas)}
                     </td>
                   </tr>
                 </tfoot>
@@ -248,11 +231,25 @@ export function EditArqueoForm({
           </FieldGroup>
         </FieldSet>
       </form>
-      <ResponsiveDrawerFooter
-        formId={formId}
-        isPending={isPending}
-        action="edit"
-      />
+      <DrawerFooter>
+        <div className="flex justify-between gap-2 px-2 pt-2">
+          <span>
+            {diferencia === 0 ? "Bien" : diferencia > 0 ? "Sobran" : "Faltan"}{" "}
+            {!cuadrado && (
+              <span className="text-destructive">
+                {formatNumber(diferencia)}
+              </span>
+            )}
+          </span>
+          <span>
+            {formatNumber(granTotalNIO)} / {formatNumber(arqueo.saldo)}
+          </span>
+        </div>
+        <Button type="submit" form={formId} disabled={isPending}>
+          {isPending && <Spinner />}
+          Guardar
+        </Button>
+      </DrawerFooter>
     </>
   )
 }
