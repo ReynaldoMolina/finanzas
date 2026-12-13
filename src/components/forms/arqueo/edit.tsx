@@ -9,7 +9,6 @@ import { startTransition, useActionState } from "react"
 import { stateDefault } from "@/database/actions/state-message"
 import { ArqueoById, SelectItemType } from "@/types"
 import { useServerActionFeedback } from "@/hooks/use-server-status"
-import { ResponsiveDrawerFooter } from "../../responsive-drawer"
 import { deleteArqueo, updateArqueo } from "@/database/actions/arqueo"
 import { FormComboBox } from "@/components/form-elements/form-combo-box"
 import { DeleteFormItem } from "@/components/form-elements/form-delete"
@@ -219,7 +218,6 @@ export function EditArqueoForm({
               name="id_cuenta"
               items={cuentas}
               label="Cuenta"
-              description="Solo se muestran las cuentas de efectivo."
             />
           </FieldGroup>
           <FieldGroup className="flex-row gap-4">
