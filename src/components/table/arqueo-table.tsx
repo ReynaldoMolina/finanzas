@@ -11,6 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card"
+import { ListChecks } from "lucide-react"
+import { useState } from "react"
+import { Toggle } from "../ui/toggle"
+import { Checkbox } from "../ui/checkbox"
 
 interface DataTableProps {
   data: ArqueoPage[]
@@ -21,34 +25,88 @@ export function ArqueoTable({ data }: DataTableProps) {
     return <EmptyList />
   }
 
+  const [sumMode, setSumMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Array<string | number>>([])
+
+  function handleToggleSumMode(pressed: boolean) {
+    setSumMode(pressed)
+    if (!pressed) {
+      setSelectedIds([])
+    }
+  }
+
+  function handleToggleItem(
+    id: string | number,
+    isChecked: boolean | "indeterminate"
+  ) {
+    const checked = isChecked === true
+    setSelectedIds((prev) => {
+      if (checked) {
+        return prev.includes(id) ? prev : [...prev, id]
+      }
+      return prev.filter((itemId) => itemId !== id)
+    })
+  }
+
+  const totalSeleccionado = data.reduce((acc, item) => {
+    if (!selectedIds.includes(item.id)) return acc
+    return acc + ((item.total || 0) - item.saldo)
+  }, 0)
+
   return (
     <div className="flex max-w-2xl flex-col gap-2">
+      <div className="inline-flex items-center gap-2">
+        <Toggle
+          variant="outline"
+          className="w-fit"
+          pressed={sumMode}
+          onPressedChange={handleToggleSumMode}
+        >
+          <ListChecks />
+          Sumar
+        </Toggle>
+        {sumMode && (
+          <span className="font-mono text-sm font-medium">
+            {`Total: ${formatNumber(totalSeleccionado)}`}
+          </span>
+        )}
+      </div>
       {data.map((item) => {
         const diferencia = (item.total || 0) - item.saldo
         const cuadrado = diferencia === 0
+        const isSelected = selectedIds.includes(item.id)
 
         return (
-          <Link key={item.id} href={`/arqueo/${item.id}`}>
-            <Card size="sm">
-              <CardHeader className={cuadrado ? "gap-0" : ""}>
-                <CardTitle>{item.cuenta}</CardTitle>
+          <div key={item.id} className="flex w-full items-center gap-2">
+            {sumMode && (
+              <Checkbox
+                checked={isSelected}
+                onCheckedChange={(value) => handleToggleItem(item.id, value)}
+                aria-label={`Seleccionar ${item.cuenta}`}
+              />
+            )}
+            <Link href={`/arqueo/${item.id}`} className="w-full">
+              <Card size="sm">
+                <CardHeader className={cuadrado ? "gap-0" : ""}>
+                  <CardTitle>{item.cuenta}</CardTitle>
 
-                {!cuadrado && (
-                  <CardDescription className="text-xs text-destructive">
-                    {`
+                  {!cuadrado && (
+                    <CardDescription className="text-xs text-destructive">
+                      {`
                     ${diferencia > 0 ? "Sobran" : "Faltan"}
                     ${formatNumber(diferencia)}
                   `}
-                  </CardDescription>
-                )}
-                <CardAction className="flex gap-4">
-                  <span className="font-mono font-semibold">
-                    {formatNumber(Number(item.saldo))}
-                  </span>
-                </CardAction>
-              </CardHeader>
-            </Card>
-          </Link>
+                    </CardDescription>
+                  )}
+                  <CardAction className="flex gap-4">
+                    <span className="font-mono font-semibold">
+                      {formatNumber(Number(item.saldo))}
+                    </span>
+                  </CardAction>
+                </CardHeader>
+              </Card>
+            </Link>
+          </div>
         )
       })}
     </div>
