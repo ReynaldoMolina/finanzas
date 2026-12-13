@@ -123,7 +123,7 @@ export function EditTransaccionForm({
               label="Descripción"
             />
           </FieldGroup>
-          <FieldGroup className="gap-4">
+          <FieldGroup className="flex-row gap-4">
             <DuplicateFormItem
               id={transaccion.id}
               title="transacción"

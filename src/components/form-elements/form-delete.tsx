@@ -56,44 +56,34 @@ export function DeleteFormItem({
   }
 
   return (
-    <Item variant="outline" size="sm">
-      <ItemMedia variant="icon">
+    <AlertDialog>
+      <AlertDialogTrigger
+        className="flex-1"
+        render={<Button variant="destructive" />}
+      >
         <TrashIcon />
-      </ItemMedia>
+        Eliminar
+      </AlertDialogTrigger>
 
-      <ItemContent>
-        <ItemTitle>Eliminar{title && ` ${title}`}</ItemTitle>
-      </ItemContent>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Eliminar {title}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Esta acción no se puede deshacer.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
 
-      <ItemActions>
-        <AlertDialog>
-          <AlertDialogTrigger render={<Button variant="destructive" />}>
-            Eliminar
-          </AlertDialogTrigger>
-
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿Eliminar {title}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Esta acción no se puede deshacer.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isPending}>
-                Cancelar
-              </AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={onDelete}
-                disabled={isPending}
-              >
-                {isPending && <Spinner />} Eliminar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </ItemActions>
-    </Item>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={onDelete}
+            disabled={isPending}
+          >
+            {isPending && <Spinner />} Eliminar
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
