@@ -159,7 +159,7 @@ export async function getCuentasActivosArqueo(
           nombre,
           id_padre,
           is_group,
-          nombre::text AS ruta,
+          ''::text AS ruta,
           (id = ${cuentaEfectivo.id}) AS es_efectivo
         FROM cuenta
         WHERE id_padre IS NULL
@@ -172,7 +172,10 @@ export async function getCuentasActivosArqueo(
           c.nombre,
           c.id_padre,
           c.is_group,
-          (ca.ruta || ' · ' || c.nombre)::text AS ruta,
+          CASE
+            WHEN ca.ruta = '' THEN c.nombre::text
+            ELSE (ca.ruta || ' · ' || c.nombre)::text
+          END AS ruta,
           (ca.es_efectivo OR c.id = ${cuentaEfectivo.id}) AS es_efectivo
         FROM cuenta c
         INNER JOIN cuenta_arbol ca ON c.id_padre = ca.id

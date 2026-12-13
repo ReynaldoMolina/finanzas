@@ -54,6 +54,7 @@ export function CreateArqueoForm({ cuentas }: CreateArqueoForm) {
               name="id_cuenta"
               items={cuentas}
               label="Cuenta"
+              description="Solo se muestran las cuentas de efectivo."
             />
           </FieldGroup>
         </FieldSet>

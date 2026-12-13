@@ -236,7 +236,10 @@ export function EditArqueoForm({
               name="id_cuenta"
               items={cuentas}
               label="Cuenta"
+              description="Solo se muestran las cuentas de efectivo."
             />
+          </FieldGroup>
+          <FieldGroup className="flex-row gap-4">
             <DeleteFormItem
               id={arqueo.id}
               title="arqueo"
