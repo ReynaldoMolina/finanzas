@@ -89,6 +89,7 @@ export function ArqueoTable({ data }: DataTableProps) {
               <Checkbox
                 checked={isSelected}
                 onCheckedChange={(value) => handleToggleItem(item.id, value)}
+                className="size-6"
                 aria-label={`Seleccionar ${item.cuenta}`}
               />
             )}
