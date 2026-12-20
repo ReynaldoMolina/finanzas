@@ -30,8 +30,8 @@ export function CuentaForm({ control, cuentas }: Props) {
         <FormSwitch
           control={control}
           name="is_group"
-          label="Cuenta de grupo"
-          description="Organiza otras cuentas y suma sus saldos."
+          label="Cuenta grupo"
+          description="Organiza otras cuentas dentro de esta."
         />
         <FormSwitch
           control={control}

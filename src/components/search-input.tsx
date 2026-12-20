@@ -39,6 +39,12 @@ export function SearchInput({ children }: SearchInput) {
     handleSearch(term)
   }
 
+  const searchField = searchParams.get("search_field")
+
+  const placeholder = searchField
+    ? `Buscar ${searchField.toLowerCase()}`
+    : "Buscar"
+
   return (
     <div className="flex w-full gap-2 sm:w-fit">
       <InputGroup className="sm:w-60">
@@ -46,7 +52,7 @@ export function SearchInput({ children }: SearchInput) {
           <SearchIcon />
         </InputGroupAddon>
         <InputGroupInput
-          placeholder="Buscar"
+          placeholder={placeholder}
           value={searchText}
           onChange={(event) => handleChange(event.target.value)}
           className="text-sm"

@@ -32,7 +32,7 @@ export async function getArqueos(searchParams: SearchParamsProps): Promise<{
           WITH RECURSIVE arbol_efectivo AS (
             SELECT
               id,
-              nombre::text AS ruta
+              ''::text AS ruta
             FROM ${cuenta}
             WHERE id = (
               SELECT ${ajustes.id_cuenta_efectivo}
@@ -44,7 +44,10 @@ export async function getArqueos(searchParams: SearchParamsProps): Promise<{
 
             SELECT
               c.id,
-              (ae.ruta || ' · ' || c.nombre)::text AS ruta
+              CASE
+                WHEN ae.ruta = '' THEN c.nombre::text
+                ELSE (ae.ruta || ' · ' || c.nombre)::text
+              END AS ruta
             FROM ${cuenta} c
             INNER JOIN arbol_efectivo ae ON c.id_padre = ae.id
           )
