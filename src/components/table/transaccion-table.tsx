@@ -14,6 +14,7 @@ import { cn } from "cn"
 import { EmptyList } from "./empty-list"
 import { Pagination } from "./pagination"
 import { TransaccionOptions } from "./transaccion-options"
+import Link from "next/link"
 
 interface DataTableProps {
   data: TransaccionTablaType[]
@@ -47,11 +48,9 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
             <Card key={item.id} size="sm">
               <CardHeader className="gap-2">
                 <CardTitle className="truncate text-sm">
-                  {item.descripcion ? (
-                    item.descripcion
-                  ) : (
-                    <span>Sin descripción</span>
-                  )}
+                  <Link href={`transaccion/${item.id}`}>
+                    {item.descripcion ? item.descripcion : "Sin descripción"}
+                  </Link>
                 </CardTitle>
                 <CardDescription className="flex flex-col gap-2">
                   <span className="text-xs text-muted-foreground">
