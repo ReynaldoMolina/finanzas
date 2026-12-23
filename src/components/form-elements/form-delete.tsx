@@ -2,13 +2,6 @@
 
 import { useState, useTransition } from "react"
 import { TrashIcon } from "lucide-react"
-import {
-  Item,
-  ItemMedia,
-  ItemContent,
-  ItemTitle,
-  ItemActions,
-} from "../ui/item"
 import { Button } from "../ui/button"
 import { Spinner } from "../ui/spinner"
 import {

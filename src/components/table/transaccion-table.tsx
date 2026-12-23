@@ -1,7 +1,6 @@
 "use client"
 
 import { formatDate, formatNumber } from "@/lib/formatters"
-import Link from "next/link"
 import { TransaccionTablaType } from "@/types"
 import {
   Card,
@@ -14,6 +13,7 @@ import { getTransaccionStyle } from "./get-transaccion-style"
 import { cn } from "cn"
 import { EmptyList } from "./empty-list"
 import { Pagination } from "./pagination"
+import { TransaccionOptions } from "./transaccion-options"
 
 interface DataTableProps {
   data: TransaccionTablaType[]
@@ -44,36 +44,35 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
           const { textColor, sign } = getTransaccionStyle(item.tipo)
 
           return (
-            <Link key={item.id} href={`/transaccion/${item.id}`}>
-              <Card size="sm">
-                <CardHeader className="gap-2">
-                  <CardTitle className="truncate text-sm">
-                    {item.descripcion ? (
-                      item.descripcion
-                    ) : (
-                      <span>Sin descripción</span>
-                    )}
-                  </CardTitle>
-                  <CardDescription className="flex flex-col gap-2">
-                    <span className="text-xs text-muted-foreground">
-                      {item.cuenta_origen}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {item.cuenta_destino}
-                    </span>
-                  </CardDescription>
-                  <CardAction className="flex flex-col items-end gap-2">
-                    <span className={cn("font-mono font-semibold", textColor)}>
-                      {sign}
-                      {formatNumber(Number(item.monto))}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatDate({ date: item.fecha, natural: true })}
-                    </span>
-                  </CardAction>
-                </CardHeader>
-              </Card>
-            </Link>
+            <Card key={item.id} size="sm">
+              <CardHeader className="gap-2">
+                <CardTitle className="truncate text-sm">
+                  {item.descripcion ? (
+                    item.descripcion
+                  ) : (
+                    <span>Sin descripción</span>
+                  )}
+                </CardTitle>
+                <CardDescription className="flex flex-col gap-2">
+                  <span className="text-xs text-muted-foreground">
+                    {item.cuenta_origen}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {item.cuenta_destino}
+                  </span>
+                </CardDescription>
+                <CardAction className="flex flex-col items-end gap-2">
+                  <span className={cn("font-mono font-semibold", textColor)}>
+                    {sign}
+                    {formatNumber(Number(item.monto))}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatDate({ date: item.fecha, natural: true })}
+                  </span>
+                  <TransaccionOptions id={item.id} />
+                </CardAction>
+              </CardHeader>
+            </Card>
           )
         })}
         <Card size="sm" className="bg-muted/50">

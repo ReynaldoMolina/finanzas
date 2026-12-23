@@ -123,18 +123,6 @@ export function EditTransaccionForm({
               label="Descripción"
             />
           </FieldGroup>
-          <FieldGroup className="flex-row gap-4">
-            <DuplicateFormItem
-              id={transaccion.id}
-              title="transacción"
-              handleDuplicate={duplicateTransaccion}
-            />
-            <DeleteFormItem
-              id={transaccion.id}
-              title="transacción"
-              handleDelete={deleteTransaccion}
-            />
-          </FieldGroup>
         </FieldSet>
       </form>
       <ResponsiveDrawerFooter
