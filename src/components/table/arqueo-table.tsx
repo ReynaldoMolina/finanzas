@@ -96,7 +96,9 @@ export function ArqueoTable({ data }: DataTableProps) {
             <Link href={`/arqueo/${item.id}`} className="w-full">
               <Card size="sm">
                 <CardHeader className={cuadrado ? "gap-0" : ""}>
-                  <CardTitle>{item.cuenta}</CardTitle>
+                  <CardTitle>
+                    <span className="hover:underline">{item.cuenta}</span>
+                  </CardTitle>
 
                   {!cuadrado && (
                     <CardDescription className="text-xs text-destructive">
