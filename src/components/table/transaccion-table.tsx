@@ -47,27 +47,29 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
           return (
             <Card key={item.id} size="sm">
               <CardHeader className="gap-2">
-                <Link href={`transaccion/${item.id}`}>
-                  <CardTitle className="truncate text-sm hover:underline">
+                <CardTitle className="cursor-pointer truncate text-sm hover:underline">
+                  <Link href={`transaccion/${item.id}`}>
                     {item.descripcion ? item.descripcion : "Sin descripción"}
-                  </CardTitle>
-                  <CardDescription className="flex flex-col gap-2">
-                    <span className="text-xs text-muted-foreground">
-                      {item.cuenta_origen}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {item.cuenta_destino}
-                    </span>
-                  </CardDescription>
-                </Link>
-                <CardAction className="flex flex-col items-end gap-2">
-                  <span className={cn("font-mono font-semibold", textColor)}>
-                    {sign}
-                    {formatNumber(Number(item.monto))}
+                  </Link>
+                </CardTitle>
+                <CardDescription className="flex flex-col gap-2">
+                  <span className="text-xs text-muted-foreground">
+                    {item.cuenta_origen}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {formatDate({ date: item.fecha, natural: true })}
+                    {item.cuenta_destino}
                   </span>
+                </CardDescription>
+                <CardAction className="flex gap-2">
+                  <div className="flex flex-col items-end gap-2">
+                    <span className={cn("font-mono font-semibold", textColor)}>
+                      {sign}
+                      {formatNumber(Number(item.monto))}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatDate({ date: item.fecha, natural: true })}
+                    </span>
+                  </div>
                   <TransaccionOptions id={item.id} />
                 </CardAction>
               </CardHeader>

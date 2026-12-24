@@ -2,7 +2,7 @@ import {
   deleteTransaccion,
   duplicateTransaccion,
 } from "@/database/actions/transaccion"
-import { ChevronDownIcon, CopyIcon, PencilIcon, TrashIcon } from "lucide-react"
+import { CopyIcon, MoreVerticalIcon, PencilIcon, TrashIcon } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -56,7 +56,7 @@ export function TransaccionOptions({ id }: { id: number }) {
         <DropdownMenuTrigger
           render={
             <Button variant="ghost" size="icon-sm">
-              <ChevronDownIcon />
+              <MoreVerticalIcon />
             </Button>
           }
         />
