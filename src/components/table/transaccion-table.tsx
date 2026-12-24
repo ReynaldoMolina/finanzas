@@ -47,19 +47,19 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
           return (
             <Card key={item.id} size="sm">
               <CardHeader className="gap-2">
-                <CardTitle className="truncate text-sm">
-                  <Link href={`transaccion/${item.id}`}>
+                <Link href={`transaccion/${item.id}`}>
+                  <CardTitle className="truncate text-sm hover:underline">
                     {item.descripcion ? item.descripcion : "Sin descripción"}
-                  </Link>
-                </CardTitle>
-                <CardDescription className="flex flex-col gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    {item.cuenta_origen}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {item.cuenta_destino}
-                  </span>
-                </CardDescription>
+                  </CardTitle>
+                  <CardDescription className="flex flex-col gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      {item.cuenta_origen}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {item.cuenta_destino}
+                    </span>
+                  </CardDescription>
+                </Link>
                 <CardAction className="flex flex-col items-end gap-2">
                   <span className={cn("font-mono font-semibold", textColor)}>
                     {sign}
