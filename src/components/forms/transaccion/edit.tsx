@@ -81,20 +81,6 @@ export function EditTransaccionForm({
         <FieldSet>
           <FieldGroup className="flex-row">
             <FormDatePicker control={form.control} name="fecha" label="Fecha" />
-            <FormSelect
-              control={form.control}
-              name="tipo"
-              label="Tipo"
-              items={transaccionTipos}
-              onChangeExtra={(value) => {
-                updateParams({
-                  tipo: value != null ? String(value) : null,
-                })
-                form.setValue("id_cuenta_origen", "" as unknown as number)
-              }}
-            />
-          </FieldGroup>
-          <FieldGroup>
             <FormInputText
               control={form.control}
               name="monto"
@@ -102,7 +88,8 @@ export function EditTransaccionForm({
               inputMode="numeric"
               textAddon="C$"
             />
-
+          </FieldGroup>
+          <FieldGroup>
             <FormComboBox
               control={form.control}
               name="id_cuenta_origen"
@@ -121,6 +108,19 @@ export function EditTransaccionForm({
               control={form.control}
               name="descripcion"
               label="Descripción"
+            />
+
+            <FormSelect
+              control={form.control}
+              name="tipo"
+              label="Tipo"
+              items={transaccionTipos}
+              onChangeExtra={(value) => {
+                updateParams({
+                  tipo: value != null ? String(value) : null,
+                })
+                form.setValue("id_cuenta_origen", "" as unknown as number)
+              }}
             />
           </FieldGroup>
         </FieldSet>
