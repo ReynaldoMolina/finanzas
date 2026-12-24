@@ -47,8 +47,11 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
           return (
             <Card key={item.id} size="sm">
               <CardHeader className="gap-2">
-                <CardTitle className="cursor-pointer truncate text-sm hover:underline">
-                  <Link href={`transaccion/${item.id}`}>
+                <CardTitle className="truncate text-sm">
+                  <Link
+                    href={`transaccion/${item.id}`}
+                    className="hover:underline"
+                  >
                     {item.descripcion ? item.descripcion : "Sin descripción"}
                   </Link>
                 </CardTitle>
