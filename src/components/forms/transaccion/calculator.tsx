@@ -19,6 +19,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 interface MontoCalculatorDrawerProps {
   initialValue?: string | number
   onApply: (value: string) => void
+  cambio_dolar: number
 }
 
 function evaluateExpression(expr: string): number | null {
@@ -76,6 +77,7 @@ const MIDDLE_KEYS = ["7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+"
 export function CalculatorDrawer({
   initialValue,
   onApply,
+  cambio_dolar,
 }: MontoCalculatorDrawerProps) {
   const [open, setOpen] = useState(false)
   const [expression, setExpression] = useState("")
@@ -89,7 +91,7 @@ export function CalculatorDrawer({
         initialValue !== undefined && initialValue !== null
           ? String(initialValue).trim()
           : ""
-      setExpression(raw && raw !== "0" ? raw : "0")
+      setExpression(raw && raw !== "0" ? raw : "")
     }
   }
 
@@ -98,9 +100,14 @@ export function CalculatorDrawer({
     setExpression((prev) => prev + value)
   }
 
+  function handleCambioDolar() {
+    setError(null)
+    setExpression((prev) => prev + cambio_dolar)
+  }
+
   function handleClear() {
     setError(null)
-    setExpression("0")
+    setExpression("")
   }
 
   function handleBackspace() {
@@ -177,7 +184,6 @@ export function CalculatorDrawer({
         <div className="flex flex-col gap-3 p-4">
           <div className="flex flex-col gap-1">
             <Input
-              autoFocus
               value={expression}
               onChange={(e) => {
                 setError(null)
@@ -201,9 +207,11 @@ export function CalculatorDrawer({
             <Button
               type="button"
               variant="outline"
-              className="h-12 text-lg font-medium"
-              disabled
-            />
+              onClick={handleCambioDolar}
+              className="h-12 min-w-0 truncate px-1.5 text-xs leading-tight font-medium whitespace-normal sm:px-3 sm:text-sm"
+            >
+              Cambio dólar
+            </Button>
             <Button
               type="button"
               variant="outline"

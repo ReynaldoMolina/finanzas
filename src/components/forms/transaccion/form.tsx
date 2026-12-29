@@ -19,9 +19,10 @@ type TransaccionFormValues = z.infer<typeof transaccionSchema>
 interface Props {
   form: UseFormReturn<TransaccionFormValues>
   cuentas: GroupedSelectResult
+  cambio_dolar: number
 }
 
-export function TransaccionForm({ form, cuentas }: Props) {
+export function TransaccionForm({ form, cuentas, cambio_dolar }: Props) {
   const searchParams = useSearchParams()
 
   const { labelCategoria, labelCuenta } = getLabels(
@@ -64,6 +65,7 @@ export function TransaccionForm({ form, cuentas }: Props) {
                 shouldDirty: true,
               })
             }}
+            cambio_dolar={cambio_dolar}
           />
         </div>
 

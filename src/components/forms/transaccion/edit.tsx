@@ -16,11 +16,13 @@ import { TransaccionForm } from "./form"
 interface EditTransaccionForm {
   transaccion: TransaccionById
   cuentas: GroupedSelectResult
+  cambio_dolar: number
 }
 
 export function EditTransaccionForm({
   transaccion,
   cuentas,
+  cambio_dolar,
 }: EditTransaccionForm) {
   const formId = "edit-transaccion"
   const form = useForm<z.infer<typeof transaccionSchema>>({
@@ -55,7 +57,11 @@ export function EditTransaccionForm({
         onSubmit={form.handleSubmit(onSubmit)}
         className={formDivStyle}
       >
-        <TransaccionForm form={form} cuentas={cuentas} />
+        <TransaccionForm
+          form={form}
+          cuentas={cuentas}
+          cambio_dolar={cambio_dolar}
+        />
       </form>
       <ResponsiveDrawerFooter
         formId={formId}
