@@ -96,7 +96,7 @@ export function ArqueoTable({ data }: DataTableProps) {
             <LinkButton
               href={`/arqueo/${item.id}`}
               className={cn(
-                diferencia > 0 ? "h-13" : "",
+                !cuadrado ? "h-13" : "",
                 "w-full shrink dark:bg-secondary/50"
               )}
               variant="secondary"
@@ -104,7 +104,7 @@ export function ArqueoTable({ data }: DataTableProps) {
               <div className="flex flex-col gap-0.5">
                 <span
                   className={cn(
-                    Number(item.saldo) === 0 ? "text-muted-foreground/70" : "",
+                    Number(item.saldo) <= 0 ? "text-muted-foreground/70" : "",
                     "truncate"
                   )}
                 >
@@ -122,7 +122,7 @@ export function ArqueoTable({ data }: DataTableProps) {
               </div>
               <span
                 className={cn(
-                  Number(item.saldo) === 0 ? "text-muted-foreground/70" : "",
+                  Number(item.saldo) <= 0 ? "text-muted-foreground/70" : "",
                   "ml-auto font-mono font-semibold"
                 )}
               >
