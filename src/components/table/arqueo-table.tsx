@@ -15,6 +15,8 @@ import { ListChecks } from "lucide-react"
 import { useState } from "react"
 import { Toggle } from "../ui/toggle"
 import { Checkbox } from "../ui/checkbox"
+import { LinkButton } from "../link-button"
+import { cn } from "cn"
 
 interface DataTableProps {
   data: ArqueoPage[]
@@ -63,12 +65,11 @@ export function ArqueoTable({ data }: DataTableProps) {
       <div className="inline-flex items-center gap-2">
         <Toggle
           variant="outline"
-          className="w-fit"
           pressed={sumMode}
           onPressedChange={handleToggleSumMode}
         >
           <ListChecks />
-          Ver diferencia
+          Sumar diferencia
         </Toggle>
         {sumMode && (
           <div className="flex gap-2">
@@ -89,33 +90,28 @@ export function ArqueoTable({ data }: DataTableProps) {
               <Checkbox
                 checked={isSelected}
                 onCheckedChange={(value) => handleToggleItem(item.id, value)}
-                className="size-6"
                 aria-label={`Seleccionar ${item.cuenta}`}
               />
             )}
-            <Link href={`/arqueo/${item.id}`} className="w-full">
-              <Card size="sm">
-                <CardHeader className={cuadrado ? "gap-0" : ""}>
-                  <CardTitle>
-                    <span className="hover:underline">{item.cuenta}</span>
-                  </CardTitle>
+            <LinkButton
+              href={`/arqueo/${item.id}`}
+              className="w-full shrink dark:bg-secondary/50"
+              variant="secondary"
+            >
+              <span className="truncate">{item.cuenta}</span>
 
-                  {!cuadrado && (
-                    <CardDescription className="text-xs text-destructive">
-                      {`
+              {!cuadrado && (
+                <span className="truncate text-xs text-destructive">
+                  {`
                     ${diferencia > 0 ? "Sobran" : "Faltan"}
                     ${formatNumber(diferencia)}
                   `}
-                    </CardDescription>
-                  )}
-                  <CardAction className="flex gap-4">
-                    <span className="font-mono font-semibold">
-                      {formatNumber(Number(item.saldo))}
-                    </span>
-                  </CardAction>
-                </CardHeader>
-              </Card>
-            </Link>
+                </span>
+              )}
+              <span className="ml-auto font-mono font-semibold">
+                {formatNumber(Number(item.saldo))}
+              </span>
+            </LinkButton>
           </div>
         )
       })}

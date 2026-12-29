@@ -69,11 +69,13 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
                       {sign}
                       {formatNumber(Number(item.monto))}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatDate({ date: item.fecha, natural: true })}
-                    </span>
+                    <div className="inline-flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground">
+                        {formatDate({ date: item.fecha, natural: true })}
+                      </span>
+                      <TransaccionOptions id={item.id} />
+                    </div>
                   </div>
-                  <TransaccionOptions id={item.id} />
                 </CardAction>
               </CardHeader>
             </Card>
