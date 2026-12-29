@@ -98,7 +98,14 @@ export function ArqueoTable({ data }: DataTableProps) {
               className="w-full shrink dark:bg-secondary/50"
               variant="secondary"
             >
-              <span className="truncate">{item.cuenta}</span>
+              <span
+                className={cn(
+                  Number(item.saldo) === 0 ? "text-muted-foreground/70" : "",
+                  "truncate"
+                )}
+              >
+                {item.cuenta}
+              </span>
 
               {!cuadrado && (
                 <span className="truncate text-xs text-destructive">
@@ -108,7 +115,12 @@ export function ArqueoTable({ data }: DataTableProps) {
                   `}
                 </span>
               )}
-              <span className="ml-auto font-mono font-semibold">
+              <span
+                className={cn(
+                  Number(item.saldo) === 0 ? "text-muted-foreground/70" : "",
+                  "ml-auto font-mono font-semibold"
+                )}
+              >
                 {formatNumber(Number(item.saldo))}
               </span>
             </LinkButton>

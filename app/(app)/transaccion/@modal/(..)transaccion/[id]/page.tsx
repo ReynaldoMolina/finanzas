@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic"
 
-import { SkeletonForm } from "@/components/forms/skeleton"
+import { SkeletonForm } from "@/components/skeleton/form"
 import { ResponsiveDrawer } from "@/components/responsive-drawer"
 import { TransaccionEditWrapper } from "@/components/wrappers/transaccion-edit"
 import { PageProps } from "@/types"

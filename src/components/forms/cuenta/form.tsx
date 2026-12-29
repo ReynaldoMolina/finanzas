@@ -36,8 +36,8 @@ export function CuentaForm({ control, cuentas }: Props) {
         <FormSwitch
           control={control}
           name="is_dollar"
-          label="Cuenta en dólares"
-          description="El saldo se mostrará en dólares."
+          label="Mostrar en dólares"
+          description="El saldo se mostrará también en dólares."
         />
       </FieldGroup>
     </FieldSet>

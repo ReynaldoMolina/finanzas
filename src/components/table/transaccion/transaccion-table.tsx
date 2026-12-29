@@ -8,11 +8,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../ui/card"
+} from "../../ui/card"
 import { getTransaccionStyle } from "./get-transaccion-style"
 import { cn } from "cn"
-import { EmptyList } from "./empty-list"
-import { Pagination } from "./pagination"
+import { EmptyList } from "../empty-list"
+import { Pagination } from "../pagination"
 import { TransaccionOptions } from "./transaccion-options"
 import Link from "next/link"
 
@@ -64,7 +64,7 @@ export function TransaccionTable({ data, totalPages }: DataTableProps) {
                   </span>
                 </CardDescription>
                 <CardAction className="flex flex-col items-end gap-2 xs:flex-row xs:items-start">
-                  <div className="flex flex-col items-end gap-2">
+                  <div className="flex flex-col items-end gap-1">
                     <span className={cn("font-mono font-semibold", textColor)}>
                       {sign}
                       {formatNumber(Number(item.monto))}

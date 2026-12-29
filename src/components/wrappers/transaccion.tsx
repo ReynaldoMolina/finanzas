@@ -1,6 +1,6 @@
 import { getTransacciones } from "@/database/get-data/transaccion"
 import { PageWrapperType } from "@/types"
-import { TransaccionTable } from "../table/transaccion-table"
+import { TransaccionTable } from "../table/transaccion/transaccion-table"
 
 export default async function TransaccionWrapper({
   searchParams,

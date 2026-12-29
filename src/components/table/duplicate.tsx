@@ -63,7 +63,7 @@ export function DuplicateTableItem({
         <AlertDialogHeader>
           <AlertDialogTitle>¿Duplicar {title}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Se va a duplicar esta transacción.
+            Se va a duplicar con la fecha de hoy.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

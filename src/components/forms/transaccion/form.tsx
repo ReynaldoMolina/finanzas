@@ -12,6 +12,7 @@ import { useUpdateParams } from "@/hooks/use-update-params"
 import { TransaccionTipo, transaccionTipos } from "@/lib/tipos"
 import { FormTextArea } from "@/components/form-elements/form-text-area"
 import { FormSelect } from "@/components/form-elements/form-select"
+import { CalculatorDrawer } from "./calculator"
 
 type TransaccionFormValues = z.infer<typeof transaccionSchema>
 
@@ -47,13 +48,24 @@ export function TransaccionForm({ form, cuentas }: Props) {
         />
       </FieldGroup>
       <FieldGroup>
-        <FormInputText
-          control={form.control}
-          name="monto"
-          label="Monto"
-          textAddon="C$"
-          inputMode="numeric"
-        />
+        <div className="flex items-end gap-2">
+          <FormInputText
+            control={form.control}
+            name="monto"
+            label="Monto"
+            textAddon="C$"
+            inputMode="numeric"
+          />
+          <CalculatorDrawer
+            initialValue={form.watch("monto")}
+            onApply={(value) => {
+              form.setValue("monto", value, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }}
+          />
+        </div>
 
         <FormComboBox
           control={form.control}

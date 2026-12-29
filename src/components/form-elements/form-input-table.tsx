@@ -1,5 +1,5 @@
 import { Control, Controller, FieldValues, Path } from "react-hook-form"
-import { Field, FieldError } from "../ui/field"
+import { Field } from "../ui/field"
 import { Input } from "../ui/input"
 import { cn } from "@/lib/utils"
 
@@ -22,13 +22,12 @@ export function FormInputTable<T extends FieldValues>({
         <Field data-invalid={fieldState.invalid}>
           <Input
             type="text"
-            inputMode="numeric"
             {...field}
-            onChange={(e) => field.onChange(e.target.value)}
+            onBlur={(e) => field.onChange(e.target.value)}
             id={field.name}
             aria-invalid={fieldState.invalid}
             autoComplete="off"
-            className={cn("text-sm", className)}
+            className={cn("rounded-none text-sm", className)}
           />
         </Field>
       )}

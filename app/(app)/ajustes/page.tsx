@@ -1,4 +1,4 @@
-import { SkeletonForm } from "@/components/forms/skeleton"
+import { SkeletonForm } from "@/components/skeleton/form"
 import { AppHeader } from "@/components/header"
 import { PageWrapper } from "@/components/page-wrapper"
 import { AjustesWrapper } from "@/components/wrappers/ajustes"

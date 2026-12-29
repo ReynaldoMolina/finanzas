@@ -4,9 +4,9 @@ import { PageWrapper } from "@/components/page-wrapper"
 import { PlusIcon } from "lucide-react"
 import { PageProps } from "@/types"
 import { ArqueoWrapper } from "@/components/wrappers/arqueo"
-import { Loading } from "@/components/loading"
 import { Suspense } from "react"
 import { LinkButton } from "@/components/link-button"
+import { SkeletonArqueoTable } from "@/components/skeleton/arqueo"
 
 const title = "Arqueos"
 
@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: PageProps) {
             Nuevo
           </LinkButton>
         </SearchInput>
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<SkeletonArqueoTable />}>
           <ArqueoWrapper searchParams={await searchParams} />
         </Suspense>
       </PageWrapper>

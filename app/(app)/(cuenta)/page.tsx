@@ -5,9 +5,9 @@ import { PageProps } from "@/types"
 import { DateRangeButtons } from "@/components/date-range-buttons"
 import { Suspense } from "react"
 import { CuentaWrapper } from "@/components/wrappers/cuenta"
-import { Loading } from "@/components/loading"
 import { PlusIcon } from "lucide-react"
 import { LinkButton } from "@/components/link-button"
+import { SkeletonCuentaTable } from "@/components/skeleton/cuenta"
 
 const title = "Cuentas"
 
@@ -28,7 +28,9 @@ export default async function Page({ searchParams }: PageProps) {
           <DateRangeButtons searchParams={await searchParams} />
         </div>
 
-        <Suspense fallback={<Loading />}>
+        {/* <SkeletonCuentaTable /> */}
+
+        <Suspense fallback={<SkeletonCuentaTable />}>
           <CuentaWrapper searchParams={await searchParams} />
         </Suspense>
       </PageWrapper>

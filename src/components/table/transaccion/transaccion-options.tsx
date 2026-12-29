@@ -3,18 +3,19 @@ import {
   duplicateTransaccion,
 } from "@/database/actions/transaccion"
 import { ChevronDown, CopyIcon, PencilIcon, TrashIcon } from "lucide-react"
+
+import { useState } from "react"
+import Link from "next/link"
+import { DuplicateTableItem } from "../duplicate"
+import { DeleteTableItem } from "../delete"
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-} from "../ui/dropdown-menu"
-import { DeleteTableItem } from "./delete"
-import { Button } from "../ui/button"
-import { useState } from "react"
-import Link from "next/link"
-import { DuplicateTableItem } from "./duplicate"
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 
 export function TransaccionOptions({ id }: { id: number }) {
   const [open, setOpen] = useState(false)
@@ -55,11 +56,7 @@ export function TransaccionOptions({ id }: { id: number }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="[&_svg:not([class*='size-'])]:size-3.5"
-            >
+            <Button variant="ghost" size="icon-xs">
               <ChevronDown />
             </Button>
           }

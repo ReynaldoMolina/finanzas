@@ -6,7 +6,6 @@ import { DateRangeButtons } from "@/components/date-range-buttons"
 import { Suspense } from "react"
 import TransaccionWrapper from "@/components/wrappers/transaccion"
 import { TransaccionFilter } from "@/components/transaccion-filter"
-import { Loading } from "@/components/loading"
 import { PlusIcon } from "lucide-react"
 import {
   DropdownMenu,
@@ -17,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { TRANSACCION_TIPO } from "@/lib/tipos"
 import Link from "next/link"
+import { SkeletonTransaccionTable } from "@/components/skeleton/transaccion"
 
 const title = "Transacciones"
 
@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: PageProps) {
           <TransaccionFilter />
         </div>
 
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<SkeletonTransaccionTable />}>
           <TransaccionWrapper searchParams={await searchParams} />
         </Suspense>
       </PageWrapper>
