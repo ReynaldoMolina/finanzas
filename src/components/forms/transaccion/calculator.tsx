@@ -71,24 +71,7 @@ function evaluateExpression(expr: string): number | null {
   return Number.isFinite(result) ? Number(result.toFixed(2)) : null
 }
 
-const KEYS = [
-  "7",
-  "8",
-  "9",
-  "÷",
-  "4",
-  "5",
-  "6",
-  "×",
-  "1",
-  "2",
-  "3",
-  "-",
-  ".",
-  "0",
-  "=",
-  "+",
-]
+const MIDDLE_KEYS = ["7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+"]
 
 export function CalculatorDrawer({
   initialValue,
@@ -214,42 +197,87 @@ export function CalculatorDrawer({
           </div>
 
           <div className="grid grid-cols-4 gap-2">
+            {/* Fila 1: vacío, C, borrar, dividir */}
             <Button
               type="button"
               variant="outline"
+              className="h-12 text-lg font-medium"
+              disabled
+            />
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 text-lg font-medium"
               onClick={handleClear}
-              className="col-span-2"
             >
               C
             </Button>
             <Button
               type="button"
               variant="outline"
+              className="h-12 text-lg font-medium"
               onClick={handleBackspace}
-              className="col-span-2"
               aria-label="Borrar último dígito"
             >
               <DeleteIcon className="size-4" />
             </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-12 text-lg font-medium"
+              onClick={() => append("÷")}
+            >
+              ÷
+            </Button>
 
-            {KEYS.map((key) => {
-              const isOperator = ["+", "-", "×", "÷"].includes(key)
-              const isEquals = key === "="
+            {/* Filas 2–4: 7-9, ×, 4-6, -, 1-3, + */}
+            {MIDDLE_KEYS.map((key) => {
+              const isOperator = ["+", "-", "×"].includes(key)
 
               return (
                 <Button
                   key={key}
                   type="button"
-                  variant={
-                    isEquals ? "default" : isOperator ? "secondary" : "outline"
-                  }
+                  variant={isOperator ? "secondary" : "outline"}
                   className="h-12 text-lg font-medium"
-                  onClick={() => (isEquals ? handleCalculate() : append(key))}
+                  onClick={() => append(key)}
                 >
                   {key}
                 </Button>
               )
             })}
+
+            {/* Fila 5: vacío, 0, ., = */}
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 text-lg font-medium"
+              disabled
+            />
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 text-lg font-medium"
+              onClick={() => append("0")}
+            >
+              0
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 text-lg font-medium"
+              onClick={() => append(".")}
+            >
+              .
+            </Button>
+            <Button
+              type="button"
+              variant="default"
+              className="h-12 text-lg font-medium"
+              onClick={handleCalculate}
+            >
+              =
+            </Button>
           </div>
         </div>
 
