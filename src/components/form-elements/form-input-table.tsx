@@ -21,6 +21,7 @@ export function FormInputTable<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <Input
+            inputMode="numeric"
             type="text"
             {...field}
             onBlur={(e) => field.onChange(e.target.value)}
